@@ -1,0 +1,6 @@
+path: /Users/lukecamilleri/Desktop/Automated-Logo-Detection-in-Television-News-Broadcasts/notebooks/yolo11_results/final_20261208T120646574728Z/shared_dataset
+train: train/images
+val: val/images
+test: test/images
+names:
+  0: Logo

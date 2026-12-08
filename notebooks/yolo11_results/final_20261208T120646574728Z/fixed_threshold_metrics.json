@@ -1,0 +1,15 @@
+{
+  "mode": "final",
+  "split": "test",
+  "TP": 246,
+  "FP": 485,
+  "FN": 473,
+  "precision": 0.33652530779753764,
+  "recall": 0.34214186369958277,
+  "F1": 0.33931034482758626,
+  "confidence": 0.25,
+  "matching_iou": 0.5,
+  "nms_iou": 0.7,
+  "max_detections": 300,
+  "processed_images": 150
+}

@@ -1,0 +1,16 @@
+{
+  "dataset_version": 5,
+  "target_proportions": {
+    "train": 0.7,
+    "val": 0.2,
+    "test": 0.1
+  },
+  "selected_seed": 59,
+  "image_counts": {
+    "train": 1049,
+    "val": 300,
+    "test": 150
+  },
+  "source_videos": 182,
+  "metadata_sha256": "020a90d5f847a740569251bb8d77624035ac1b2136ce1e9decd172108d8a8593"
+}

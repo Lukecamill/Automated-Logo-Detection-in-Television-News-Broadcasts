@@ -1,0 +1,6 @@
+path: /Users/lukecamilleri/Desktop/Automated-Logo-Detection-in-Television-News-Broadcasts/notebooks/yolo11_results/final_20261208T120646574728Z/shared_dataset
+names:
+  0: Logo
+train: /Users/lukecamilleri/Desktop/Automated-Logo-Detection-in-Television-News-Broadcasts/notebooks/yolo11_results/final_20261208T120646574728Z/shared_dataset/train/images
+val: /Users/lukecamilleri/Desktop/Automated-Logo-Detection-in-Television-News-Broadcasts/notebooks/yolo11_results/final_20261208T120646574728Z/shared_dataset/val/images
+test: /Users/lukecamilleri/Desktop/Automated-Logo-Detection-in-Television-News-Broadcasts/notebooks/yolo11_results/final_20261208T120646574728Z/shared_dataset/test/images
