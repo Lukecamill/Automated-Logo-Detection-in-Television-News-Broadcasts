@@ -1,36 +1,32 @@
 # Shared dataset record
 
-Person 1 maintains this record. Do not upload raw frames or dataset exports to Git.
+Person 1 maintains this record. The team is manually re-annotating all 1,500 source frames to meet its label quality standard. Keep future raw frames and local exports outside Git.
 
-Group 9 froze [LogoSpotter-G9 v5](https://universe.roboflow.com/acv-workspace/logospotter-g9/dataset/5) for the shared experiments. The grouped dataset contains 1,499 frames, 6,339 `Logo` instances and 180 background frames. Roboflow applied EXIF auto-orientation and resized images to 512 × 512 using stretch, with no export-time augmentation. Record model-specific augmentation with each training run and apply it only to training data. Luke's YOLO11 settings are in the [final training configuration](../notebooks/yolo11_results/final_20261208T120646574728Z/train-2/args.yaml).
+## Revised dataset
 
-The source inventory listed 1,500 frames. The team omitted `img_f8ba3fe87085.jpg` after Roboflow reportedly raised a duplication error during upload. The matching duplicate remains unverified.
+| Notebook setting | What Luke will record after review |
+| --- | --- |
+| `ROBOFLOW_URL`, `DATASET_VERSION` | Revised public project URL and export version |
+| `DATASET_ROOT` | Path to the reviewed, source-video-grouped export |
+| `MANIFEST_PATH` | Path to the single frozen split manifest |
+| `EXPECTED_SPLIT_COUNTS` | Agreed counts keyed by `train`, `val` and `test` |
+| `METADATA_PATH` | Source metadata CSV for split preparation and EDA |
+| `ROBOFLOW_WORKSPACE`, `ROBOFLOW_PROJECT` | SDK identifiers, needed only for the optional YOLO11 download |
 
-## Shared partitions
+These values are pending and unset by default. Relative paths in the executable notebooks resolve from the repository root. Start the notebooks there or in the `notebooks/` directory.
 
-- The [direct Roboflow v5 export](../notebooks/LogoSpotter-G9-5/) is the source reference.
-- The [source-video-grouped v5 dataset](../notebooks/yolo11_results/final_20261208T120646574728Z/shared_dataset/) is the copy Luke used for training and evaluation. Use its existing partitions for shared EDA and all final detector training and evaluation.
+Luke can use the optional split-preparation stage in the [YOLO11 notebook](../notebooks/2_YOLO11_Luke.ipynb) after annotation review. Review the proposed group assignment and counts before publishing the frozen manifest. Include the exported `filename`, `original_filename`, `split` and `video_source` columns, with one row per frame and `train`, `val` and `test` as split values. All frames from one source video stay in the same partition. Every notebook uses that single manifest. Run [shared EDA](../notebooks/1_EDA.ipynb) before detector training.
 
-Both copies contain the same images and labels, with 1,049 training, 300 validation and 150 test frames each. Partition assignments differ for 686 frames, and the two test sets share 14 frames. The grouped copy has zero source-video overlap across partitions. Use validation data for model selection and reserve the test set for final evaluation.
-
-The [authoritative split manifest](../notebooks/yolo11_results/final_20261208T120646574728Z/shared_split_manifest.csv) has one row per frame and columns `filename`, `original_filename`, `split` and `video_source`. The `split` values are `train`, `val` and `test`. Preserve these assignments when preparing data for any detector.
+Configure paths to the reviewed export or grouped copy in your own checkout. For grouped YOLO-format data, the root contains `train/images`, `val/images` and `test/images`, each with a matching `labels` directory. Map class ID `0` to `Logo`. Record preprocessing and any training-only augmentation with the experiment.
 
 ## Source metadata
 
-For EDA, join the manifest's `original_filename` column to the `frame` column in the [original metadata CSV in Drive](https://drive.google.com/file/d/1VzMAwa0aln1q4VBMW-stfWclsk41-Vyd/view). The CSV contains `frame`, `video_source`, `timestamp`, `broadcaster` and `region`. All 1,499 manifest entries matched. Use the metadata to review broadcaster, region and logo-presence distributions across the existing splits.
-
-## Dataset paths
-
-From the repository root, the grouped dataset is at `notebooks/yolo11_results/final_20261208T120646574728Z/shared_dataset/`. Resolve that path against your own checkout and set it as the dataset root in your detector configuration. The directories below are relative to that dataset root.
-
-| Split | Images | Labels |
-| --- | --- | --- |
-| `train` | `train/images` | `train/labels` |
-| `val` | `val/images` | `val/labels` |
-| `test` | `test/images` | `test/labels` |
-
-The archived [data.yaml](../notebooks/yolo11_results/final_20261208T120646574728Z/shared_dataset/data.yaml) and [resolved_data.yaml](../notebooks/yolo11_results/final_20261208T120646574728Z/resolved_data.yaml) contain absolute paths from Luke's machine. If your framework needs a YAML file, use a local config with `path` set to the absolute dataset root in your checkout, `train`, `val` and `test` set to the image directories above, and class ID `0` mapped to `Logo`. Keep the archived YAML files as run records.
+For EDA, join the manifest's `original_filename` column to `frame` in the [original metadata CSV](https://drive.google.com/file/d/1VzMAwa0aln1q4VBMW-stfWclsk41-Vyd/view). The CSV contains `frame`, `video_source`, `timestamp`, `broadcaster` and `region`. Use the metadata to review broadcaster, region and logo-presence distributions across the revised splits.
 
 ## Annotation review
 
 Before release, verify every allocated frame is reviewed, null frames are explicitly marked, only `Logo` is used, boxes are valid and tightly fitted to visible logos, and digital overlays are excluded. Check for duplicates and record review findings and corrections.
+
+## Historical data
+
+The original Roboflow exports and grouped v5 split remain under `notebooks/`. Their locations and the metadata coverage findings are documented in the [pre-reannotation archive](../archive/pre-reannotation/README.md#dataset-exports-and-grouped-partitions). The grouped v5 counts of 1,049 training, 300 validation and 150 test frames are historical.

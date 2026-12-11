@@ -15,6 +15,20 @@ Grouped v5 had 1,499 frames, with 1,049 training, 300 validation and 150 test fr
 
 The direct and grouped v5 copies contain the same images and labels. They have the same counts but different assignments for 686 frames, with only 14 frames shared between their test splits. The grouped split had zero source-video overlap. In the historical run manifest, `original_filename` joins to `frame` in the [original metadata CSV](https://drive.google.com/file/d/1VzMAwa0aln1q4VBMW-stfWclsk41-Vyd/view). All 1,499 rows matched in the saved EDA. The other manifest columns are `filename`, `split` and `video_source`.
 
+## EDA baseline
+
+Kurt's saved analysis covers 1,049 training, 300 validation and 150 test frames, with 6,339 annotated logos and 180 background-labelled frames. The figures and tables remain in the [EDA notebook](../../notebooks/1_EDA.ipynb). The [pre-pause notebook at commit `6afb29c`](https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts/blob/6afb29ceee30eb5bb51334199b440945da7a0cfa/notebooks/1_EDA_KurtAbela.ipynb) is a fixed historical reference.
+
+| Box size by frame area | v5 boxes |
+| --- | ---: |
+| Small, below 1% | 5,046 (79.60%) |
+| Medium, 1% to below 5% | 1,146 (18.08%) |
+| Large, at least 5% | 147 (2.32%) |
+
+Logo centres concentrated near the upper middle of the frame. The histogram peaked at one annotated logo in 395 frames and reached 64 in its most crowded example. Background-labelled shares ranged from 11.33% to 12.67% across the splits. The v5 test set averaged 4.79 logos per frame versus 4.03 in training. TVMNews and BBC accounted for 33.3% and 24.0% of v5 test frames respectively.
+
+Repeat the same EDA on the revised manifest and compare annotation density, background share, box sizes, positions and broadcaster mix. When comparing detector performance across dataset versions, record the manifest, frame count, evaluator and thresholds with each score. Keep validation scores used to choose checkpoints separate from held-out test scores. If comparing AP across versions, score candidates with the same COCO evaluator and report those scores separately from the original Ultralytics AP. [Evaluation protocol](../../results/README.md#shared-detector-evaluation-protocol)
+
 ## YOLO11n baseline
 
 Luke ran a [three-epoch v4 trial](../../notebooks/yolo11_results/trial_20261207T140706487238Z/) to check training, validation and prediction export, then completed the [30-epoch grouped v5 run](../../notebooks/yolo11_results/final_20261208T120646574728Z/). In the v5 run folder, [`train/`](../../notebooks/yolo11_results/final_20261208T120646574728Z/train/) is an earlier attempt with three logged epochs. [`train-2/`](../../notebooks/yolo11_results/final_20261208T120646574728Z/train-2/) is the completed run. The [training configuration](../../notebooks/yolo11_results/final_20261208T120646574728Z/train-2/args.yaml) records patience of 10 epochs and mild colour, translation and scale augmentation. Training completed all 30 epochs and the final test used the validation-selected `train-2/weights/best.pt` from Luke's machine.
@@ -25,7 +39,7 @@ On the 150 grouped v5 **test frames**, the selected model scored **22.92% Ultral
 
 ## Faster R-CNN baseline
 
-Kurt trained a COCO-pretrained ResNet-50 FPN Faster R-CNN at 512 × 512, batch size 2, without added augmentation. Training stopped manually after four epochs. The grouped v5 **validation** AP50–95 selected epoch 3. No v5 test result was produced. [Four-epoch history](experiments/faster_rcnn_20261209T155715Z/history.csv)
+Kurt trained a COCO-pretrained ResNet-50 FPN Faster R-CNN at 512 × 512, batch size 2, without added augmentation. Training stopped manually after four epochs. TorchMetrics with the pycocotools backend scored grouped v5 **validation** AP with a 100-detection cap. Validation AP50–95 selected epoch 3. No v5 test result was produced. [Four-epoch history](experiments/faster_rcnn_20261209T155715Z/history.csv)
 
 | Epoch | Validation AP50 | Validation AP50–95 | Local checkpoint |
 | --- | ---: | ---: | --- |
