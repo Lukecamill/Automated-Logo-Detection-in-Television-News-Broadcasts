@@ -1,0 +1,82 @@
+[
+  {
+    "name": "baseline_no_aug",
+    "lr0": 0.001,
+    "weight_decay": 0.0005,
+    "augmentation": {
+      "hsv_h": 0.0,
+      "hsv_s": 0.0,
+      "hsv_v": 0.0,
+      "degrees": 0.0,
+      "translate": 0.0,
+      "scale": 0.0,
+      "fliplr": 0.0,
+      "flipud": 0.0,
+      "shear": 0.0,
+      "perspective": 0.0,
+      "mosaic": 0.0,
+      "mixup": 0.0,
+      "copy_paste": 0.0
+    }
+  },
+  {
+    "name": "baseline_aug",
+    "lr0": 0.001,
+    "weight_decay": 0.0005,
+    "augmentation": {
+      "hsv_h": 0.015,
+      "hsv_s": 0.3,
+      "hsv_v": 0.2,
+      "degrees": 3.0,
+      "translate": 0.1,
+      "scale": 0.3,
+      "fliplr": 0.0,
+      "flipud": 0.0,
+      "shear": 0.0,
+      "perspective": 0.0,
+      "mosaic": 0.3,
+      "mixup": 0.0,
+      "copy_paste": 0.0
+    }
+  },
+  {
+    "name": "tuned_lower_lr",
+    "lr0": 0.0005,
+    "weight_decay": 0.0005,
+    "augmentation": {
+      "hsv_h": 0.015,
+      "hsv_s": 0.3,
+      "hsv_v": 0.2,
+      "degrees": 3.0,
+      "translate": 0.1,
+      "scale": 0.3,
+      "fliplr": 0.0,
+      "flipud": 0.0,
+      "shear": 0.0,
+      "perspective": 0.0,
+      "mosaic": 0.3,
+      "mixup": 0.0,
+      "copy_paste": 0.0
+    }
+  },
+  {
+    "name": "tuned_regularisation",
+    "lr0": 0.001,
+    "weight_decay": 0.001,
+    "augmentation": {
+      "hsv_h": 0.015,
+      "hsv_s": 0.4,
+      "hsv_v": 0.2,
+      "degrees": 3.0,
+      "translate": 0.1,
+      "scale": 0.4,
+      "fliplr": 0.0,
+      "flipud": 0.0,
+      "shear": 0.0,
+      "perspective": 0.0,
+      "mosaic": 0.3,
+      "mixup": 0.0,
+      "copy_paste": 0.0
+    }
+  }
+]

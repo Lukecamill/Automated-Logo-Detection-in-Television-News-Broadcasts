@@ -1,0 +1,6 @@
+{
+  "selection": "highest validation mAP50-95",
+  "experiment": "tuned_lower_lr",
+  "weights": "/Users/lukecamilleri/Desktop/Automated-Logo-Detection-in-Television-News-Broadcasts/notebooks/yolo26_results/final_20261217T114607090690Z/tuned_lower_lr/weights/best.pt",
+  "dataset_version": 1
+}

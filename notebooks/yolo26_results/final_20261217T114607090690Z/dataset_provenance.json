@@ -1,0 +1,10 @@
+{
+  "workspace": "acv-workspace",
+  "project": "logospotterv2",
+  "version": 1,
+  "roboflow_url": "https://universe.roboflow.com/acv-workspace/logospotterv2/dataset/1",
+  "shared_manifest_sha256": "4966a5bd8af6413f578b0b1fa0d4772f32814bc8d7e4525a5603151cd10b626d",
+  "model_weights": "yolo26n.pt",
+  "seed": 42,
+  "device": "mps"
+}
