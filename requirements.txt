@@ -1,9 +1,8 @@
-# Shared notebook/EDA tools. Each detector records its own tested dependencies.
+# Shared notebook and EDA tools. Model and AP dependencies are in configs/README.md.
 jupyterlab
 ipykernel
+ipython
 numpy
 pandas
 matplotlib
-seaborn
 Pillow
-PyYAML

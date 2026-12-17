@@ -4,38 +4,31 @@ LogoSpotter — ARI3129
 
 Automated, single-class logo detection in television news footage.
 
+## Project pause
+
+The team is manually re-annotating all 1,500 source frames to improve label quality. The [pre-reannotation archive](archive/pre-reannotation/README.md) summarises the baselines and benchmarks and links to the original artifacts. Active notebooks skip dataset access and experiments by default.
+
 ## Team
 
-Five members, as agreed with the professor. Team accounts: @Lukecamill, @nathanvella019, @Tristin28, @JakeDesira, @kurtabela06. Confirm the Person 2–5 mapping before replacing their labels.
+Five members, as agreed with the professor. Confirm the names of Persons 3–5 before renaming their notebooks. Each member manually annotates their assigned 300 source frames, develops one detector, and contributes to the technical report and AI usage journal.
 
-| Member | Shared responsibility | Individual detector |
+| Member | Shared responsibility | Notebook |
 | --- | --- | --- |
-| Person 1 | Dataset preparation, Roboflow, splits and annotation quality | YOLO11 |
-| Person 2 | Exploratory data analysis | Faster R-CNN |
-| Person 3 | Shared evaluation and detection analytics | RetinaNet |
-| Person 4 | Model comparison | RF-DETR |
-| Person 5 | Documentation and repository organisation | SSD |
+| Luke (Person 1) | Coordinate annotation review, freeze the grouped split and publish the dataset record | [YOLO11](notebooks/2_YOLO11_Luke.ipynb) |
+| Kurt Abela (Person 2) | Run shared EDA and document dataset findings | [Faster R-CNN](notebooks/2_FasterRCNN_KurtAbela.ipynb) |
+| Person 3 | Own shared evaluation, scoring and detection analytics | [RetinaNet](notebooks/2_RetinaNet_Person3.ipynb) |
+| Person 4 | Compare all five detectors and check their results are comparable | [RF-DETR](notebooks/2_RFDETR_Person4.ipynb) |
+| Person 5 | Maintain documentation and repository organisation | [SSD](notebooks/2_SSD_Person5.ipynb) |
 
-Every member manually annotates their allocated 300 images, trains and evaluates their own detector, and contributes to the technical report and AI usage journal.
+Team accounts: @Lukecamill, @nathanvella019, @Tristin28, @JakeDesira, @kurtabela06.
 
-## Repository
+## Workflow
 
-- `notebooks/1_EDA.ipynb`: shared dataset analysis.
-- `notebooks/2_<Architecture>_<StudentName>.ipynb`: one detector notebook per member. Rename `PersonN` to your name before starting.
-- `notebooks/3_results_comparison.ipynb`: shared model comparison.
-- `data/README.md`: dataset access, version and partition records.
-- `data/splits/`: shared split manifests once agreed.
-- `configs/`: reproducible experiment configurations.
-- `results/`: small metrics files and plots, organised by detector.
-- `reports/`: report contributions and individual AI journal entries.
-- `CONTRIBUTING.md`: group workflow.
-
-## Dataset
-
-Public Roboflow project: **pending creation — Person 1 will add the URL**.
-Project name: `LogoSpotter-G[N]` (replace `[N]` with the group number).
-Class: `Logo`. All models must use the same original training, validation and test partitions.
-Annotations are manual. Exclude digital broadcast overlays; retain null frames as background examples. Apply augmentation only to training data.
+1. **Annotate and review.** Each student annotates frames manually. Label physical logos, exclude digital broadcast overlays, and retain reviewed background frames with empty labels.
+2. **Freeze one split.** Luke records the revised Roboflow project URL and version, local export layout, source metadata, grouped manifest and split counts. All frames from a source video stay in one partition. [Dataset record](data/README.md)
+3. **Run shared EDA.** Kurt updates the checks, tables and plots using the same frozen manifest. [Shared EDA](notebooks/1_EDA.ipynb)
+4. **Train one detector per student.** Use the frozen training and validation partitions, apply augmentation only to training data if used, and select the checkpoint on validation. Detector filenames follow `2_<Architecture>_<StudentName>.ipynb`.
+5. **Evaluate and compare.** Evaluate all five validation-selected detectors on the same held-out test frames. Person 3 owns scoring and the handoff files. Person 4 owns the final comparison. [Evaluation protocol](results/README.md#shared-detector-evaluation-protocol) · [Comparison notebook](notebooks/3_results_comparison.ipynb)
 
 ## Getting started
 
@@ -50,9 +43,9 @@ Annotations are manual. Exclude digital broadcast overlays; retain null frames a
    jupyter lab
    ```
 
-4. Install your detector's dependencies in your own environment and record their exact versions with your experiment. Model frameworks are not installed by the shared requirements file.
-5. Download the agreed dataset version using `data/README.md` once populated.
-6. Run notebooks from top to bottom and record the actual results.
+4. Install model-specific packages separately using the [verified environment records](configs/README.md#model-environments).
+5. After the freeze, fill in the unset notebook settings from the [dataset record](data/README.md). Start with EDA, then enable the needed detector stages.
+6. Run cells in order from the repository root or the `notebooks/` directory. Run All with the default flags displays the pause status without starting the implemented stages.
 
 ## Reproducibility
 
@@ -60,4 +53,6 @@ Record the dataset version, split manifest, seed, pretrained weights, model size
 
 ## Submission
 
-Deadline in the supplied brief: 11 January 2027. Group deliverables: a technical report (maximum 20 pages), AI usage journal (maximum 10 pages), public Roboflow dataset and public GitHub repository. The notebooks currently contain outlines only; no training or evaluation has been performed.
+Deadline in the supplied brief: 11 January 2027. Group deliverables: a technical report (maximum 20 pages), AI usage journal (maximum 10 pages), public Roboflow dataset and public GitHub repository.
+
+The pre-reannotation results from Luke's completed YOLO11 run and Kurt's Faster R-CNN run are recorded in the [baseline archive](archive/pre-reannotation/README.md). YOLO11 training and test export and Faster R-CNN training, validation and resume await the frozen data. Faster R-CNN final test export and analytics, the three remaining detector outlines, and the shared scoring and comparison workflow still need implementation.
