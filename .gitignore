@@ -24,3 +24,12 @@ venv/
 *.hdf5
 *.tfevents.*
 *.zip
+
+# Shared YOLO26 inference checkpoints
+!/weights/
+/weights/*
+!/weights/yolo26/
+!/weights/yolo26/baseline_no_aug.pt
+!/weights/yolo26/baseline_aug.pt
+!/weights/yolo26/tuned_lower_lr.pt
+!/weights/yolo26/tuned_regularisation.pt
