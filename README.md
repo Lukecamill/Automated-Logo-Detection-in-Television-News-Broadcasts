@@ -17,7 +17,7 @@ Five members, as agreed with the professor. Confirm the names of Persons 3–5 b
 | Luke (Person 1) | Coordinate annotation review, freeze the grouped split and publish the dataset record | [YOLO11](notebooks/2_YOLO11_Luke.ipynb) |
 | Kurt Abela (Person 2) | Run shared EDA and document dataset findings | [Faster R-CNN](notebooks/2_FasterRCNN_KurtAbela.ipynb) |
 | Person 3 | Own shared evaluation, scoring and detection analytics | [RetinaNet](notebooks/2_RetinaNet_Person3.ipynb) |
-| Person 4 | Compare all five detectors and check their results are comparable | [RF-DETR](notebooks/2_RFDETR_Person4.ipynb) |
+| Tristin Bezzina | Compare all five detectors and check their results are comparable | [RF-DETR](notebooks/2_RFDETR_Person4.ipynb) |
 | Person 5 | Maintain documentation and repository organisation | [SSD](notebooks/2_SSD_Person5.ipynb) |
 
 Team accounts: @Lukecamill, @nathanvella019, @Tristin28, @JakeDesira, @kurtabela06.
