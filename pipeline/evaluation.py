@@ -7,17 +7,12 @@ from pathlib import Path
 
 from . import DATA, DATASET_ROOT, EVAL, MANIFEST_PATH, MODELS, ROOT, sha256
 from .checkpoints import checkpoint
+from .paths import detector_paths
 from .data import boxes_from_label, label_path, read_rows
 
 
 def test_rows():
     return [r for r in read_rows(MANIFEST_PATH) if r["split"] == "test"]
-
-
-def run_dir(detector):
-    if detector not in MODELS:
-        raise ValueError(f"Unknown detector {detector!r}")
-    return ROOT / "runs" / "evaluation" / detector
 
 
 def provenance(detector):
@@ -48,7 +43,7 @@ def write_predictions(detector, frames, *, device, framework):
     """Call after inference on the registered checkpoint. Empty frames require []."""
     validate_predictions(frames, [r["filename"] for r in test_rows()])
     payload = {**provenance(detector), "device": str(device), "framework": framework, "frames": frames}
-    folder = run_dir(detector)
+    folder = detector_paths(detector).evaluation
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / "predictions.json"
     temp = path.with_suffix(".tmp")
@@ -146,7 +141,7 @@ def write_csv(path, rows, columns):
 
 
 def score(detector):
-    folder = run_dir(detector)
+    folder = detector_paths(detector).evaluation
     source = folder / "predictions.json"
     payload = json.loads(source.read_bytes())
     frames = payload.pop("frames")

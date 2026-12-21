@@ -4,7 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
-from . import MODELS, ROOT
+from . import MODELS
+from .paths import COMPARISON_CSV, detector_paths
 from .checkpoints import fetch, register, status
 from .data import audit
 
@@ -42,7 +43,7 @@ def main():
         status()
         return
 
-    from .evaluation import infer_yolo, run_dir, score, write_csv
+    from .evaluation import infer_yolo, score, write_csv
 
     if args.command == "run":
         infer_yolo(args.device)
@@ -50,13 +51,13 @@ def main():
     elif args.command == "score":
         score(args.detector)
     elif args.command == "compare":
-        missing = [k for k in MODELS if not (run_dir(k) / "predictions.json").is_file()]
+        missing = [k for k in MODELS if not (detector_paths(k).evaluation / "predictions.json").is_file()]
         if missing:
             raise ValueError("Missing exports: " + ", ".join(missing))
         rows = [score(k) for k in MODELS]
-        path = ROOT / "runs/evaluation/comparison.csv"
-        write_csv(path, rows, rows[0].keys())
-        print(path)
+        COMPARISON_CSV.parent.mkdir(parents=True, exist_ok=True)
+        write_csv(COMPARISON_CSV, rows, rows[0].keys())
+        print(COMPARISON_CSV)
 
 
 if __name__ == "__main__":

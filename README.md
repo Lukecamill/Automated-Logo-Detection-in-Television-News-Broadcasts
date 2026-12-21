@@ -6,14 +6,14 @@ This project locates physical logos on products, signs, clothing, vehicles and o
 
 [Public annotated Roboflow dataset · v3](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/dataset/3) · [Browse images and annotations](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/browse) · [Pipeline guide](documentation/pipeline.md)
 
-The repository includes 1,500 original NGD frames with metadata, one grouped export of 1,499 distinct frames and four trained YOLO26n checkpoints. The [duplicate record](documentation/pipeline.md#data) accounts for the difference. A fresh clone can run data checks and evaluate the saved detector without a Roboflow key.
+The repository includes 1,500 original News Graphics Dataset (NGD) frames with metadata, one grouped export of 1,499 distinct frames and four trained YOLO26n checkpoints. The [duplicate record](documentation/pipeline.md#data) accounts for the difference. A fresh clone can run data checks and evaluate the saved detector without a Roboflow key.
 
 ## Quick start
 
 Use Python 3.12 and Git. On Windows choose a short checkout path to accommodate the exported filenames.
 
 ```sh
-git clone --branch person5/reproducible-pipeline https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts.git logospotter
+git clone https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts.git logospotter
 cd logospotter
 python -m pipeline check
 python -m unittest discover -s tests -v
@@ -30,13 +30,13 @@ python -m pip install -r configs/requirements-yolo26.txt
 python -m pipeline run
 ```
 
-This checks the frozen export, verifies the validation winner, runs CPU inference on the 150 held-out frames and writes predictions, per-frame analytics, detections and scores to `runs/evaluation/yolo26/`. Repeating it refreshes that local output. Use `python -m pipeline run --device 0` for the first CUDA GPU with a compatible PyTorch build. Neither command starts training. For a single image or video, set `SOURCE` in [Luke's notebook](notebooks/2_YOLO26_LukeCamilleri.ipynb) and keep `WORKFLOW = "saved"`.
+This checks the frozen export, verifies the validation winner, runs CPU inference on the 150 held-out frames and writes predictions, per-frame analytics, detections and scores to [`results/yolo26/evaluation/`](results/yolo26/evaluation/). Repeating the command replaces that export. The [CPU](results/yolo26/shared_cpu.csv) and [GPU](results/yolo26/shared_gpu.csv) reference scores stay separate. Use `python -m pipeline run --device 0` for the first CUDA GPU with a compatible PyTorch build. Neither command starts training. For a single image or video, set `SOURCE` in [Luke's notebook](notebooks/2_YOLO26_LukeCamilleri.ipynb) and keep `WORKFLOW = "saved"`.
 
 ### Notebook environments
 
 - [Shared tools](requirements.txt) include JupyterLab, IPython, NumPy, pandas, Matplotlib, Pillow, PyYAML and pycocotools. Install with `python -m pip install -r requirements.txt` for EDA only.
 - [YOLO26](configs/requirements-yolo26.txt) adds PyTorch, TorchVision, Ultralytics and faster-coco-eval. [Faster R-CNN](configs/requirements-faster-rcnn.txt) uses a separate environment with TorchMetrics and a different PyTorch pair. The Faster R-CNN training environment uses Apple MPS.
-- Launch `jupyter lab` from the root and select the intended environment. Set `RUN_EDA = True` in [the EDA notebook](notebooks/1_EDA.ipynb) for current tables. Training remains opt-in.
+- Launch `jupyter lab` from the root and select the intended environment. Set `RUN_EDA = True` in [the EDA notebook](notebooks/1_EDA.ipynb) to regenerate [the v3 tables and figures](results/eda/). Training remains opt-in.
 
 ## Notebooks
 
@@ -60,12 +60,12 @@ This checks the frozen export, verifies the validation winner, runs CPU inferenc
 | [notebooks/](notebooks/) | EDA, five detector notebooks and comparison |
 | [pipeline/](pipeline/) and [tests/](tests/) | Data validation, checkpoint registration, saved inference and evaluation |
 | [weights/](weights/) | One folder and checksum manifest per detector |
-| [results/yolo26/](results/yolo26/) | Recorded run, training histories and separate CPU/GPU checks |
-| `runs/` | Ignored local experiments, downloads and regenerated scores |
+| [results/](results/) | [EDA](results/eda/), one folder per detector for training summaries and evaluation exports, and [comparison](results/comparison/) |
+| `runs/` | Ignored local experiments, downloads, resumable checkpoints and prediction previews |
 | [archive/](archive/) | Historical pre-reannotation results, excluded from comparison |
-| [reports/](reports/) | Five named contributions |
+| [documentation/reports/](documentation/reports/) and [documentation/latex/](documentation/latex/) | Individual Markdown contributions and LaTeX report assembly |
 | [documentation/](documentation/) | [Project specification](documentation/ARI3129-project-brief.pdf), [technical report](documentation/technical-report.md), [AI journal](documentation/ai-journal.md) and [pipeline guide](documentation/pipeline.md) |
 
 ## Data attribution
 
-The original frames come from the [News Graphics Dataset](https://universe.roboflow.com/ict3909-fyp/news-graphic-dataset) allocation. The [annotated export](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/dataset/3) is listed by ACV Workspace under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The group reorganised the partitions by source video and maps the exported class name to `Logo`. See [sources and resources](documentation/technical-report.md#7-references-and-list-of-resources-used).
+The original frames come from the [News Graphics Dataset](https://universe.roboflow.com/ict3909-fyp/news-graphic-dataset) allocation. The [annotated export](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/dataset/3) is listed by ACV Workspace under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The group reorganised the partitions by source video and maps the exported class name to `Logo`. See [sources and resources](documentation/latex/sections/references.tex).

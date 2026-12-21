@@ -1,5 +1,7 @@
 * text=auto
 *.py text eol=lf
+*.tex text eol=lf
+results/**/*.csv text eol=lf
 *.ipynb text eol=lf
 *.md text eol=lf
 *.json text eol=lf

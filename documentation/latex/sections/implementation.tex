@@ -1,0 +1,26 @@
+\section{Implementation of the Object Detectors}
+
+The notebooks read the same image directories, metadata and source-video assignments. They keep training state separate from selected weights. The pipeline records a SHA-256 digest for each published checkpoint and verifies it before inference. Each test export includes the split digest, model digest, dataset fingerprint, evaluation settings and device. These checks let a second contributor identify a mismatched model or split before aggregating results.
+\input{build/reproduction}
+
+\subsection{YOLO26n training and selection}
+\byline{Luke Camilleri}
+The \repo{configs/yolo26-search.json}{four configurations} start from COCO-pretrained weights and use AdamW, seed 42, batches of 32 and a $640\times640$ input. Each run has a budget of 30 epochs with early stopping after seven epochs without improvement. Augmentation affects training images only. The final configuration changes weight decay, saturation and scale together, so its score cannot isolate the effect of any one change.
+
+\begin{table}[H]
+\centering\small
+\caption{YOLO26n validation results from Ultralytics. AP values are percentages.}\label{tab:val}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Configuration & Initial rate & Weight decay & Epochs & AP$_{50}$ & AP$_{50:95}$ \\
+\midrule
+No augmentation & 0.0010 & 0.0005 & 11 & 27.51 & 13.26 \\
+Augmented baseline & 0.0010 & 0.0005 & 19 & 32.94 & 16.72 \\
+Lower learning rate & 0.0005 & 0.0005 & 20 & 32.10 & 16.81 \\
+Adjusted regularisation & 0.0010 & 0.0010 & 24 & 33.45 & \textbf{16.82} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The highest validation AP$_{50:95}$ selected \texttt{tuned\_regularisation.pt}. Its lead over the lower learning rate run was about 0.012 percentage points. One seed per configuration gives little evidence that the order would hold across repeated training runs.
+\input{build/implementations}

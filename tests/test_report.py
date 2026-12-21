@@ -1,0 +1,45 @@
+"""Test report assembly with no TeX or Pandoc dependency."""
+
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from documentation.latex import build
+from pipeline import MODELS
+
+
+class ReportTests(unittest.TestCase):
+    def test_contributions_and_inputs(self):
+        self.assertEqual(set(build.SHARED), set(MODELS))
+        for model in MODELS.values():
+            path = build.REPORTS / (model["owner"].replace(" ", "_") + ".md")
+            self.assertEqual(len(build.sections(path)), 4)
+        self.assertTrue((build.HERE / "main.tex").is_file())
+
+    def test_prompts_skipped_and_named_text_routed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            drafts = Path(temp)
+            output = drafts / "build"
+            for key, model in MODELS.items():
+                path = drafts / (model["owner"].replace(" ", "_") + ".md")
+                path.write_text("\n".join(
+                    f"## {title}\n<!-- instructions -->\n{key}-{i}\n"
+                    for i, title in enumerate(build.HEADINGS)), encoding="utf-8")
+            with (patch.object(build, "REPORTS", drafts), patch.object(build, "BUILD", output),
+                  patch.object(build, "convert", side_effect=lambda text: text)):
+                build.prepare()
+            for key, model in MODELS.items():
+                targets = [build.SHARED[key], "implementations", "analytics", "resources"]
+                for i, target in enumerate(targets):
+                    text = (output / (target + ".tex")).read_text(encoding="utf-8")
+                    self.assertIn(model["owner"], text)
+                    self.assertIn(f"{key}-{i}", text)
+                    self.assertNotIn("instructions", text)
+
+    def test_changed_heading_fails_instead_of_losing_text(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "draft.md"
+            path.write_text("## A new heading\nFindings\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "headings"):
+                build.sections(path)

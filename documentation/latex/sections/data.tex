@@ -1,0 +1,67 @@
+\section{Exploratory Data Analysis and Annotation}
+\byline{Dataset and partitioning · Luke Camilleri \qquad Exploratory analysis · Kurt Abela}
+
+\subsection{Which marks qualify?}
+The News Graphics Dataset allocation contains 1,500 frames, 300 per group member~\cite{ngd}. The manual annotation protocol calls for a tight box around each recognisable physical instance, including repeated logos and partly occluded marks with at least about 10\% visible. It excludes plain text, uncertain shapes, digital watermarks, tickers and lower thirds. Reviewers mark frames without a qualifying logo as null in Roboflow~\cite{brief}.
+
+Two source files, \texttt{img\_f8ba3fe87085.jpg} and \texttt{img\_acac059bbed1.jpg}, have identical bytes. Both occur at 00:26:30.322 in separate C-Span recordings. The \href{https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/dataset/3}{version 3 export} retains the latter once. It stretches the 1,499 distinct images to $512\times512$ pixels. We map the exported class \texttt{LogoSpotter} to \texttt{Logo} and retain class ID 0.
+
+\subsection{Grouping by source video}
+Neighbouring frames can share objects, camera positions and background graphics. The \repo{data/splits/v3.csv}{grouped manifest} assigns each recording to one partition to limit overlap between training scenes and test footage. The test set contains 20 distinct recordings.
+
+\begin{table}[H]
+\centering\small
+\caption{Grouped v3 partitions. Empty frames contain no annotated boxes.}\label{tab:split}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Partition & Videos & Frames & Local & Foreign & Empty & Logos & Logos/frame \\
+\midrule
+Training & 126 & 1,049 & 466 & 583 & 338 & 2,849 & 2.72 \\
+Validation & 36 & 300 & 126 & 174 & 83 & 791 & 2.64 \\
+Test & 20 & 150 & 76 & 74 & 44 & 467 & 3.11 \\
+\midrule
+Total & 182 & 1,499 & 668 & 831 & 465 & 4,107 & 2.74 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Size, location and imbalance}
+Of the 4,107 boxes, 3,329 (81.1\%) occupy less than 1\% of a frame, 676 occupy 1\% to under 5\%, and 102 occupy at least 5\%. The upper half contains 65.3\% of box centres. In the test set, 390 of 467 logos fall in the smallest bin. Aggregate recall will therefore depend heavily on small marks.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\linewidth]{size-position.png}
+\caption{Box area groups and logo centres across the grouped export. The origin is at the top left. Darker cells contain more centres. Group 9 EDA, v3.}\label{fig:locations}
+\end{figure}
+
+\clearpage
+\subsection{Broadcaster coverage and difficult frames}
+
+\noindent\begin{minipage}[c]{0.50\linewidth}
+\includegraphics[width=\linewidth]{broadcasters.png}
+\captionof{figure}{Frame counts by broadcaster and region in v3.}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}\raggedright
+Eleven broadcasters contribute frames. TVMNews and BBC supply 86 of 150 test frames (57.3\%). NetNews supplies 250 frames overall but none in test. C-Span and France24 are also absent from test. Pooled scores give limited evidence about these broadcasters.
+
+Across all splits, CNN contributes 517 boxes in 86 frames, compared with 75 in 85 C-Span frames. Equal frame counts can still produce very different numbers of logos.
+\end{minipage}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{training-examples.png}
+\caption{Examples from the training partition with the existing annotation boxes. The crowded frame contributes 67 instances. An empty frame contributes only potential false alarms.}\label{fig:examples}
+\end{figure}
+
+\subsection{How instance density affects evaluation}
+
+\noindent\begin{minipage}[c]{0.46\linewidth}\raggedright
+A frame can contribute many missed detections or none at all. In the busiest training frame, \texttt{img\_5a71c536c463.jpg}, a single scene accounts for 67 boxes. At the other extreme, 465 of the 1,499 frames have empty labels.
+
+The test partition averages 3.11 logos per frame compared with 2.72 in training. The small-box share also rises from 80.1\% in training to 83.5\% in test. Counts by frame complement pooled scores by showing whether errors cluster in crowded scenes.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.50\linewidth}
+\includegraphics[width=\linewidth]{size-by-split.png}
+\captionof{figure}{Box area groups as a share of the annotated logos in each partition.}
+\end{minipage}
+\input{build/annotation}

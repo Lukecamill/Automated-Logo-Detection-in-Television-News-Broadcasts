@@ -42,17 +42,33 @@ For a saved run, `from pipeline.checkpoints import checkpoint` provides a verifi
 For a new experiment, keep resumable state and optimiser history in `runs/`. The registration command copies the chosen inference file and records its checksum. Reuse of a filename with different bytes is rejected. The following illustrates a local Faster R-CNN run.
 
 ```sh
-python -m pipeline register faster_rcnn runs/experiment/best.pt
+python -m pipeline register faster_rcnn runs/faster_rcnn/train/RUN_ID/best.pt
 ```
 
 Local registration does not publish the file. For a large checkpoint, attach the trusted inference file to a GitHub Release, repeat registration with `--url` followed by its public HTTPS asset URL, then version the manifest. Do not put credentials in the URL. Other checkouts can use `python -m pipeline fetch faster_rcnn`. A download must match the stored checksum before it is installed. No network request is made for a verified local copy. For a small Git-tracked checkpoint, allow its specific path in `.gitignore` and commit the file with the manifest. Never publish a manifest whose files are only on one computer.
 
+## Notebook inputs and outputs
+
+Each detector's configuration cell calls [`detector_paths(DETECTOR)`](../pipeline/paths.py). The shared inputs are `DATASET_ROOT`, `MANIFEST_PATH` and `METADATA_PATH`. The working directory can be either the root or `notebooks/`.
+
+| Path in the notebook | Repository location | Purpose |
+| --- | --- | --- |
+| `WEIGHTS_DIR` | `weights/<detector>/` | Registered inference files and their checksum manifest |
+| `RUNS_DIR` | `runs/<detector>/` | Local experiments, previews and downloads |
+| `PATHS.training` | `runs/<detector>/train/` | One directory per run with resumable state |
+| `RESULTS_DIR` | `results/<detector>/` | Compact training summaries under `training/<run_id>/` and published results |
+| `EVALUATION_DIR` | `results/<detector>/evaluation/` | One current test export for the common evaluator |
+
+The detector keys are [yolo26](../results/yolo26/), [faster_rcnn](../results/faster_rcnn/), [retinanet](../results/retinanet/), [rfdetr](../results/rfdetr/) and [ssd](../results/ssd/). Each evaluation folder is created on the first export. A folder without a prediction file contributes no scores. The comparison notebook maps `PREDICTIONS` and `METRICS` by key. Only the common evaluation folders feed the comparison.
+
+`PATHS.export_training_tables(run_dir, "history.csv")` copies a compact table while keeping the original run intact. Weight references in training summaries are relative to that run. Use the actual run directory in place of `RUN_ID` in the registration example.
+
 ## Experiments
 
-- **Saved inference.** `python -m pipeline run` audits v3 and scores the selected YOLO26n checkpoint. `--device 0` selects the first CUDA GPU. The two recorded devices used the same weight digest. Model input was 640 × 640. Output coordinates refer to the 512 × 512 export.
-- **EDA.** Enable `RUN_EDA` in [1_EDA.ipynb](../notebooks/1_EDA.ipynb). The historical narrative refers to an earlier label set. Use the regenerated v3 tables for this export.
-- **YOLO26 training.** Install [the YOLO environment](../configs/requirements-yolo26.txt) first. Setting `WORKFLOW = "train"` explicitly starts the [four-experiment search](../configs/yolo26-search.json) with COCO-pretrained `yolo26n.pt`. The first run can download the base weights. Settings include seed 42, AdamW, batch 32, 30 epochs and patience 7. The grouped export is already local. Leave `INSTALL_DEPENDENCIES` and `DOWNLOAD_EXPORT` false for reproduction. A fresh SDK download additionally requires `roboflow==1.7.5` and an API key entered at the prompt. Any regenerated data must match the grouped fingerprint before comparison.
-- **Faster R-CNN.** Use [the dedicated environment](../configs/requirements-faster-rcnn.txt). Training and resume are separate, explicit notebook flags. The notebook uses COCO pretraining, maps foreground to label 1 and saves an inference candidate in `best.pt` and resumable state in `last.pt`. Its checkpoint dictionary uses `model_state_dict`. The [detector settings](../configs/detectors.json) record the notebook defaults. The MPS training path is specific to Apple hardware.
+- **Saved inference.** `python -m pipeline run` audits v3 and scores the selected YOLO26n checkpoint. `--device 0` selects the first CUDA GPU. The two recorded devices used the same weight digest. Model input was 640 × 640. Output coordinates refer to the 512 × 512 export. In the YOLO notebook a relative image or video source resolves from the repository root. Previews go to `runs/yolo26/predict/`.
+- **EDA.** Enable `RUN_EDA` in [1_EDA.ipynb](../notebooks/1_EDA.ipynb). This writes [v3 tables and figures](../results/eda/), including the images used by the report. The saved inline outputs describe the historical baseline.
+- **YOLO26 training.** Install [the YOLO environment](../configs/requirements-yolo26.txt) first. Setting `WORKFLOW = "train"` explicitly starts the [four-experiment search](../configs/yolo26-search.json) with COCO-pretrained `yolo26n.pt`. The first training run can download base weights under `runs/yolo26/pretrained/`. The optional SDK export uses `runs/yolo26/downloads/`. Settings include seed 42, AdamW, batch 32, 30 epochs and patience 7. The grouped export is already local. Leave `INSTALL_DEPENDENCIES` and `DOWNLOAD_EXPORT` false for reproduction. A fresh SDK download additionally requires `roboflow==1.7.5` and an API key entered at the prompt. Any regenerated data must match the grouped fingerprint before comparison.
+- **Faster R-CNN.** Use [the dedicated environment](../configs/requirements-faster-rcnn.txt). Training and resume are separate, explicit notebook flags. The notebook uses COCO pretraining, maps foreground to label 1 and saves an inference candidate in `best.pt` and resumable state in `last.pt`. Its checkpoint dictionary uses `model_state_dict`. The [detector settings](../configs/detectors.json) record the notebook defaults. The MPS training path is specific to Apple hardware. Smoke-test CSVs go under `runs/faster_rcnn/smoke/`. To continue a run, set `RESUME_RUN_DIR = PATHS.training / "<run_id>"` and choose the target epoch. Training and resume copy the history into `results/faster_rcnn/training/<run_id>/`.
 
 ## Evaluation
 
@@ -68,11 +84,13 @@ write_predictions("retinanet", frames, device=device,
                   framework=f"torchvision {torchvision.__version__}")
 ```
 
-`python -m pipeline score retinanet` checks the saved prediction metadata against the active weights, dataset and thresholds. `python -m pipeline compare` requires all five prediction exports and re-scores them with the same evaluator into `runs/evaluation/comparison.csv`. The commands reject missing test frames, invalid boxes and stale experiment identities.
+`python -m pipeline score retinanet` checks the saved prediction metadata against the active weights, dataset and thresholds. `python -m pipeline compare` requires all five prediction exports and re-scores them with the same evaluator into `results/comparison/comparison.csv`. The commands reject missing test frames, invalid boxes and stale experiment identities.
 
 - **AP.** Convert boxes to COCO pixel width and height and use category 1 for both targets and predictions. [pycocotools](https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/cocoeval.py) computes AP50 and AP50–95 with a 100-detection cap.
 - **Fixed threshold.** At confidence ≥ 0.25, process predictions by descending score and match each to the highest-IoU unused target if IoU ≥ 0.50. Sum matches, false alarms and misses across frames for micro precision, recall and F1. The scorer reports fractions between 0 and 1.
-- **Analytics.** Each `runs/evaluation/<detector>/` contains `predictions.json` with low-confidence candidates, `detections.csv` with positions and dimensions, `frame_analytics.csv` with counts including empty frames and `comparison_metrics.csv` with aggregate scores, device, evaluator, thresholds and provenance.
+- **Analytics.** Each `results/<detector>/evaluation/` contains `predictions.json` with low-confidence candidates, `detections.csv` with positions and dimensions, `frame_analytics.csv` with counts including empty frames and `comparison_metrics.csv` with aggregate scores, device, evaluator, thresholds and provenance.
+
+A fresh `run` or `write_predictions` replaces the current prediction export for a detector. `score` and `compare` refresh the corresponding CSVs. The [saved CPU export](../results/yolo26/evaluation/) can be re-scored directly with `python -m pipeline score yolo26`.
 
 The original [Ultralytics benchmark](../results/yolo26/final_benchmarks.csv) and [validation record](../results/yolo26/validation_benchmarks.csv) are preserved separately from the common [CPU](../results/yolo26/shared_cpu.csv) and [GPU](../results/yolo26/shared_gpu.csv) scores. Small numerical differences near the threshold can affect a count. The [training environment snapshot](../results/yolo26/environment.txt) records the CUDA environment used for the original run.
 

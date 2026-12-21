@@ -8,12 +8,11 @@ from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 from . import MODELS, ROOT, read_json, sha256
+from .paths import detector_paths
 
 
 def manifest_path(detector):
-    if detector not in MODELS:
-        raise ValueError(f"Unknown detector {detector!r}")
-    return ROOT / "weights" / detector / "manifest.json"
+    return detector_paths(detector).weights / "manifest.json"
 
 
 def checkpoint(detector, filename=None):

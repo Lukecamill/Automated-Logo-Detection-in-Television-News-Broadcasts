@@ -1,0 +1,12 @@
+{\sffamily\bfseries\fontsize{26}{30}\selectfont\color{ink}
+Automated Logo Detection\\in Television News Broadcasts\par}
+\vspace{2pt}
+\byline{Luke Camilleri \enspace / \enspace Kurt Abela \enspace / \enspace Nathan Vella \enspace / \enspace Tristin Bezzina \enspace / \enspace Jake Desira}
+\vspace{5pt}
+\section{Introduction}
+
+A news broadcast can show the same logo twice. A reporter holds a microphone bearing the broadcaster's mark, while a second copy appears as a watermark in the corner of the screen. A system that counts both would overstate how often the logo appeared in the filmed scene.
+
+This project studies how well five object detectors locate physical logos in local and international news footage. Each detection describes one visible instance with a bounding box and a confidence score. We use a single class, \emph{Logo}, so the system can measure the presence and position of marks without identifying the brand.
+
+Two questions guide the comparison. How reliably do the detectors locate small or repeated marks? How often do they report a logo in a frame with no annotated instance? We measure detection quality over a range of thresholds and examine counts at a fixed operating point.

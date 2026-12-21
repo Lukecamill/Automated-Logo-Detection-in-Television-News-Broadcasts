@@ -49,7 +49,7 @@ class SplitTests(unittest.TestCase):
 
 class CheckpointTests(unittest.TestCase):
     def test_registration_and_integrity(self):
-        with tempfile.TemporaryDirectory() as temp, patch("pipeline.checkpoints.ROOT", Path(temp)):
+        with tempfile.TemporaryDirectory() as temp, patch("pipeline.paths.ROOT", Path(temp)):
             folder = Path(temp, "weights", "ssd")
             folder.mkdir(parents=True)
             index = folder / "manifest.json"
@@ -69,7 +69,7 @@ class CheckpointTests(unittest.TestCase):
 
 
     def test_release_download_and_checksum(self):
-        with tempfile.TemporaryDirectory() as temp, patch("pipeline.checkpoints.ROOT", Path(temp)):
+        with tempfile.TemporaryDirectory() as temp, patch("pipeline.paths.ROOT", Path(temp)):
             folder = Path(temp, "weights", "ssd")
             folder.mkdir(parents=True)
             (folder / "manifest.json").write_text('{"files": {}, "selected": null}')

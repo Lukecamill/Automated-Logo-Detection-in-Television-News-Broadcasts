@@ -1,0 +1,23 @@
+\section{Background on the Techniques Used}
+
+The detectors differ in how they form and refine candidate boxes. Faster R-CNN shares features between a proposal network and a second stage that classifies and adjusts each region~\cite{faster}. RetinaNet applies focal loss to reduce the influence of easy examples when training a dense detector~\cite{retina}. SSD predicts offsets from default boxes at several feature scales~\cite{ssd}.
+
+YOLO26n provides a compact single-stage baseline~\cite{yolo}. RF-DETR uses a transformer to predict a set of objects~\cite{rfdetr}. Table~\ref{tab:models} identifies each detector and its contributor.
+
+\begin{table}[H]
+\centering\small
+\caption{Detector assignments and shared responsibilities.}\label{tab:models}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Contributor & Detector & Shared responsibility \\
+\midrule
+Luke Camilleri & YOLO26n & Dataset and grouped split \\
+Kurt Abela & Faster R-CNN ResNet-50 FPN & Exploratory analysis \\
+Nathan Vella & RetinaNet & Evaluation protocol \\
+Tristin Bezzina & RF-DETR & Cross-model comparison \\
+Jake Desira & SSD & Reproducibility and report assembly \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Input resolution affects the evidence available to every architecture. A mark that spans 20 pixels in a 512-pixel frame spans just 12.5 pixels after resizing to 320 pixels. A small localisation error can then have a large effect. For example, two equal 12-pixel squares offset horizontally by four pixels have an intersection over union (IoU) of $8/16=0.50$. The same offset for 40-pixel squares gives $36/44\approx0.82$. Both the input size and the overlap criterion therefore matter when interpreting recall.
