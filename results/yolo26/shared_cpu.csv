@@ -1,0 +1,2 @@
+detector,device,framework,frames,AP50,AP50_95,TP,FP,FN,precision,recall,F1,evaluator,manifest_sha256,weights_sha256,dataset_fingerprint,candidate_confidence,nms_iou,max_detections,coco_max_detections,confidence,matching_iou
+yolo26,cpu,"ultralytics 8.4.250, torch 2.14.1+cu126",150,0.3437620629706852,0.18997715508299307,172,217,295,0.442159383033419,0.3683083511777302,0.40186915887850466,pycocotools 2.0.11,b2e2bc953da94a4821bf2e1f6f83e906efe5d30194353b9f7767139a2147f056,6d28cbff8c3ac1e163fbc8f91378ddc153e377ef744374889651212ec27cda6a,1e5f00b91f2b,0.001,0.7,300,100,0.25,0.5

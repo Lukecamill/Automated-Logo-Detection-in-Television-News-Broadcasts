@@ -1,0 +1,13 @@
+* text=auto
+*.py text eol=lf
+*.ipynb text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.jpg binary
+*.pt binary
+*.pdf binary
+# Preserve the exported bytes used for fingerprinting on every OS.
+data/ngd_group9/frame_metadata.csv -text whitespace=cr-at-eol
+data/splits/*.csv -text whitespace=cr-at-eol
+data/v3/**/labels/*.txt -text

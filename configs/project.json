@@ -1,0 +1,41 @@
+{
+  "dataset": {
+    "workspace": "acv-workspace",
+    "project": "logospotter-g9-yevo4",
+    "version": 3,
+    "root": "data/v3",
+    "manifest": "data/splits/v3.csv",
+    "metadata": "data/ngd_group9/frame_metadata.csv",
+    "source_images": "data/ngd_group9/images",
+    "metadata_sha256": "020a90d5f847a740569251bb8d77624035ac1b2136ce1e9decd172108d8a8593",
+    "manifest_sha256": "b2e2bc953da94a4821bf2e1f6f83e906efe5d30194353b9f7767139a2147f056",
+    "grouped_fingerprint": "1e5f00b91f2b",
+    "source_frames": 1500,
+    "source_videos": 182,
+    "split_counts": {
+      "train": 1049,
+      "val": 300,
+      "test": 150
+    },
+    "excluded_duplicates": {
+      "img_f8ba3fe87085.jpg": "img_acac059bbed1.jpg"
+    },
+    "export_size": [
+      512,
+      512
+    ],
+    "class_name": "Logo",
+    "export_class": "LogoSpotter",
+    "group_by": "video_source",
+    "split_seed": 59
+  },
+  "seed": 42,
+  "evaluation": {
+    "candidate_confidence": 0.001,
+    "nms_iou": 0.7,
+    "max_detections": 300,
+    "coco_max_detections": 100,
+    "confidence": 0.25,
+    "matching_iou": 0.5
+  }
+}

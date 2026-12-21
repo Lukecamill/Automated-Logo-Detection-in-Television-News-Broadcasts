@@ -1,0 +1,81 @@
+# Reproducing LogoSpotter-G9
+
+[Setup and environments](../README.md#quick-start) · [Project settings](../configs/project.json) · [Detector settings](../configs/detectors.json)
+
+Run commands at the repository root with Python 3.12. Notebook paths resolve from either the root or `notebooks/`. The CLI imports ML libraries only when inference or scoring needs them.
+
+## Data
+
+`python -m pipeline check` reads the [source inventory](../data/ngd_group9/frame_metadata.csv), [frozen manifest](../data/splits/v3.csv), grouped image and label files, detector names and checkpoint manifests. It checks filenames and counts, duplicate handling, disjoint source videos, box geometry, the single class and the original grouped content fingerprint. No credentials, network or GPU are required.
+
+The [Roboflow Universe record](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/dataset/3) identifies ACV Workspace's LogoSpotter-G9 v3, generated on 20 December 2026 at 4:19 pm. The corresponding local export was produced under the former project identifier `logospotterv2`. Version 3 stretches images to 512 × 512 pixels. Class ID 0, labelled `LogoSpotter` on the platform, is called `Logo` in [the grouped YAML](../data/v3/data.yaml). The label files use normalised centre x, centre y, width and height after the class ID. Empty files represent background frames.
+
+| Source file | Video | Timestamp | Treatment |
+| --- | --- | --- | --- |
+| `img_acac059bbed1.jpg` | C-Span_1.mp4 | 00:26:30.322 | Present in v3 |
+| `img_f8ba3fe87085.jpg` | C-Span_11.mp4 | 00:26:30.322 | Byte-identical source copy, absent from v3 |
+
+The two source files remain in the 1,500-frame allocation. The audit verifies the pair by SHA-256. The 1,499-row manifest maps exported filenames to original metadata and source videos. Its grouped partitions supersede Roboflow's default partitions.
+
+| Partition | Source videos | Images | Background frames | Boxes |
+| --- | ---: | ---: | ---: | ---: |
+| train | 126 | 1,049 | 338 | 2,849 |
+| val | 36 | 300 | 83 | 791 |
+| test | 20 | 150 | 44 | 467 |
+
+The original search shuffled videos for 200 seeds starting at 42 and greedily minimised squared deviations from 70%, 20% and 10% frame targets. The selected seed was 59. The manifest is the source of membership for reproduction. Neither a fresh random split nor a platform download is needed. The image, label and assignment fingerprint is `1e5f00b91f2b`. Git preserves the exact bytes of the input CSVs and labels.
+
+## Checkpoints
+
+`python -m pipeline status` reads `weights/<detector>/manifest.json`. A manifest identifies the selected file and SHA-256 digests of the available experiments. Absent selections are reported explicitly. A missing or mismatched file cannot start a training run.
+
+| Detector key | Manifest | Selection |
+| --- | --- | --- |
+| `yolo26` | [YOLO26](../weights/yolo26/manifest.json) | Highest validation AP50–95 among four runs |
+| `faster_rcnn` | [Faster R-CNN](../weights/faster_rcnn/manifest.json) | No published v3 weights |
+| `retinanet` | [RetinaNet](../weights/retinanet/manifest.json) | No published v3 weights |
+| `rfdetr` | [RF-DETR](../weights/rfdetr/manifest.json) | No published v3 weights |
+| `ssd` | [SSD](../weights/ssd/manifest.json) | No published v3 weights |
+
+For a saved run, `from pipeline.checkpoints import checkpoint` provides a verified path. For example, `checkpoint("yolo26")` resolves the validation winner and `checkpoint("yolo26", "baseline_aug.pt")` resolves a named alternative. The framework-specific loader still needs the matching architecture. The YOLO notebook loads the selected file automatically. Its optional `CHECKPOINT` setting uses the filename stem, such as `baseline_aug`.
+
+For a new experiment, keep resumable state and optimiser history in `runs/`. The registration command copies the chosen inference file and records its checksum. Reuse of a filename with different bytes is rejected. The following illustrates a local Faster R-CNN run.
+
+```sh
+python -m pipeline register faster_rcnn runs/experiment/best.pt
+```
+
+Local registration does not publish the file. For a large checkpoint, attach the trusted inference file to a GitHub Release, repeat registration with `--url` followed by its public HTTPS asset URL, then version the manifest. Do not put credentials in the URL. Other checkouts can use `python -m pipeline fetch faster_rcnn`. A download must match the stored checksum before it is installed. No network request is made for a verified local copy. For a small Git-tracked checkpoint, allow its specific path in `.gitignore` and commit the file with the manifest. Never publish a manifest whose files are only on one computer.
+
+## Experiments
+
+- **Saved inference.** `python -m pipeline run` audits v3 and scores the selected YOLO26n checkpoint. `--device 0` selects the first CUDA GPU. The two recorded devices used the same weight digest. Model input was 640 × 640. Output coordinates refer to the 512 × 512 export.
+- **EDA.** Enable `RUN_EDA` in [1_EDA.ipynb](../notebooks/1_EDA.ipynb). The historical narrative refers to an earlier label set. Use the regenerated v3 tables for this export.
+- **YOLO26 training.** Install [the YOLO environment](../configs/requirements-yolo26.txt) first. Setting `WORKFLOW = "train"` explicitly starts the [four-experiment search](../configs/yolo26-search.json) with COCO-pretrained `yolo26n.pt`. The first run can download the base weights. Settings include seed 42, AdamW, batch 32, 30 epochs and patience 7. The grouped export is already local. Leave `INSTALL_DEPENDENCIES` and `DOWNLOAD_EXPORT` false for reproduction. A fresh SDK download additionally requires `roboflow==1.7.5` and an API key entered at the prompt. Any regenerated data must match the grouped fingerprint before comparison.
+- **Faster R-CNN.** Use [the dedicated environment](../configs/requirements-faster-rcnn.txt). Training and resume are separate, explicit notebook flags. The notebook uses COCO pretraining, maps foreground to label 1 and saves an inference candidate in `best.pt` and resumable state in `last.pt`. Its checkpoint dictionary uses `model_state_dict`. The [detector settings](../configs/detectors.json) record the notebook defaults. The MPS training path is specific to Apple hardware.
+
+## Evaluation
+
+The [scoring module](../pipeline/evaluation.py) accepts a mapping with exactly one entry per test filename. Each entry is a list of final logo boxes `[x1, y1, x2, y2, confidence]` in exported image pixels. An image with no detections has an empty list. Preserve the manifest filename including its extension. Map the model's logo class to 0 and discard other classes before exporting. Use the shared [candidate settings](../configs/project.json) during prediction, including the 0.001 score floor, IoU 0.70 for backends that support suppression and a maximum of 300 boxes per frame.
+
+After loading the selected checkpoint and inferring on the test rows, write a common export using the actual detector key, device and library version. For example, a TorchVision detector with a dictionary named `frames` can use the following call.
+
+```python
+import torchvision
+from pipeline.evaluation import write_predictions
+
+write_predictions("retinanet", frames, device=device,
+                  framework=f"torchvision {torchvision.__version__}")
+```
+
+`python -m pipeline score retinanet` checks the saved prediction metadata against the active weights, dataset and thresholds. `python -m pipeline compare` requires all five prediction exports and re-scores them with the same evaluator into `runs/evaluation/comparison.csv`. The commands reject missing test frames, invalid boxes and stale experiment identities.
+
+- **AP.** Convert boxes to COCO pixel width and height and use category 1 for both targets and predictions. [pycocotools](https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/cocoeval.py) computes AP50 and AP50–95 with a 100-detection cap.
+- **Fixed threshold.** At confidence ≥ 0.25, process predictions by descending score and match each to the highest-IoU unused target if IoU ≥ 0.50. Sum matches, false alarms and misses across frames for micro precision, recall and F1. The scorer reports fractions between 0 and 1.
+- **Analytics.** Each `runs/evaluation/<detector>/` contains `predictions.json` with low-confidence candidates, `detections.csv` with positions and dimensions, `frame_analytics.csv` with counts including empty frames and `comparison_metrics.csv` with aggregate scores, device, evaluator, thresholds and provenance.
+
+The original [Ultralytics benchmark](../results/yolo26/final_benchmarks.csv) and [validation record](../results/yolo26/validation_benchmarks.csv) are preserved separately from the common [CPU](../results/yolo26/shared_cpu.csv) and [GPU](../results/yolo26/shared_gpu.csv) scores. Small numerical differences near the threshold can affect a count. The [training environment snapshot](../results/yolo26/environment.txt) records the CUDA environment used for the original run.
+
+## Historical results
+
+[YOLO11 metrics](../archive/pre-reannotation/comparison_metrics.csv) and [Faster R-CNN history](../archive/pre-reannotation/experiments/faster_rcnn_20261209T155715Z/history.csv) refer to earlier labels. They are excluded from v3 comparison. The [repository at the previous revision](https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts/tree/4612b9b) retains the prior v1 export, split copies and run outputs in its history.

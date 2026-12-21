@@ -1,0 +1,6 @@
+# Relative to this file. The training notebook resolves the root at runtime.
+train: train/images
+val: val/images
+test: test/images
+names:
+  0: Logo
