@@ -1,35 +1,62 @@
-# Python / notebooks
-__pycache__/
-*.py[cod]
-.ipynb_checkpoints/
-.venv/
+# Local tools and secrets
+.venv*/
 venv/
 .env
 .env.*
 !.env.example
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.idea/
+.vscode/
 .DS_Store
-# Local data and training artifacts
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+*.bak
+*.log
+tmp/
+build/
+dist/
+*.egg-info/
+
+# The canonical source and grouped v3 data live in data/.
+# Ignore SDK downloads, temporary splits and cached labels.
+*.zip
+*.cache
+*.npy
+/datasets/
 /data/raw/
 /data/processed/
 /data/exports/
-/datasets/
-/runs/
-/checkpoints/
-/weights/
+/Group_9/
+/LogoSpotter*/
+/notebooks/LogoSpotter*/
+/notebooks/frame_metadata.csv
+
+# Generated outputs belong in runs/. Only curate small results explicitly.
+runs/
+*_results/
+checkpoints/
+wandb/
+*.tfevents.*
 *.pt
 *.pth
 *.ckpt
 *.onnx
+*.safetensors
 *.h5
 *.hdf5
-*.tfevents.*
-*.zip
-
-# Shared YOLO26 inference checkpoints
-!/weights/
-/weights/*
-!/weights/yolo26/
+*.engine
+# These four reviewed inference files are the only published binaries.
 !/weights/yolo26/baseline_no_aug.pt
 !/weights/yolo26/baseline_aug.pt
 !/weights/yolo26/tuned_lower_lr.pt
 !/weights/yolo26/tuned_regularisation.pt
+
+# Personal working notes
+*.local.md

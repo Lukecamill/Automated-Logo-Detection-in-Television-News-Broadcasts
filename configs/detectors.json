@@ -1,0 +1,45 @@
+{
+  "yolo26": {
+    "owner": "Luke Camilleri",
+    "architecture": "YOLO26n",
+    "notebook": "2_YOLO26_LukeCamilleri.ipynb",
+    "pretrained": "yolo26n.pt",
+    "image_size": 640,
+    "batch_size": 32,
+    "epochs": 30,
+    "patience": 7,
+    "optimizer": "AdamW",
+    "workers": 4,
+    "close_mosaic": 5,
+    "experiments": "configs/yolo26-search.json"
+  },
+  "faster_rcnn": {
+    "owner": "Kurt Abela",
+    "architecture": "Faster R-CNN ResNet-50 FPN",
+    "notebook": "2_FasterRCNN_KurtAbela.ipynb",
+    "pretrained": "FasterRCNN_ResNet50_FPN_Weights.COCO_V1",
+    "image_size": 512,
+    "batch_size": 2,
+    "epochs": 3,
+    "optimizer": "SGD",
+    "lr": 0.001,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "training_device": "mps"
+  },
+  "retinanet": {
+    "owner": "Nathan Vella",
+    "architecture": "RetinaNet",
+    "notebook": "2_RetinaNet_NathanVella.ipynb"
+  },
+  "rfdetr": {
+    "owner": "Tristin Bezzina",
+    "architecture": "RF-DETR",
+    "notebook": "2_RFDETR_TristinBezzina.ipynb"
+  },
+  "ssd": {
+    "owner": "Jake Desira",
+    "architecture": "SSD",
+    "notebook": "2_SSD_JakeDesira.ipynb"
+  }
+}

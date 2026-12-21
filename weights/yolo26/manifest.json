@@ -1,0 +1,9 @@
+{
+  "selected": "tuned_regularisation.pt",
+  "files": {
+    "baseline_aug.pt": "ccc4aa21cd952f1876df1a655f5e4de925e6a798888700740f32e292d5a6ef25",
+    "baseline_no_aug.pt": "2ccbfa6312b21465f747cc910a83ab43a5f7e4ddee27fe662874cf41916873f6",
+    "tuned_lower_lr.pt": "66ab9d003cf17009315a710058bdbbeebb3786d7eda398e97a9c048ef8913d23",
+    "tuned_regularisation.pt": "6d28cbff8c3ac1e163fbc8f91378ddc153e377ef744374889651212ec27cda6a"
+  }
+}
