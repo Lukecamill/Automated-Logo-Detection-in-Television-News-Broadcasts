@@ -20,12 +20,13 @@
     "pretrained": "FasterRCNN_ResNet50_FPN_Weights.COCO_V1",
     "image_size": 512,
     "batch_size": 2,
-    "epochs": 3,
+    "epochs": 30,
+    "patience": 7,
     "optimizer": "SGD",
     "lr": 0.001,
     "momentum": 0.9,
     "weight_decay": 0.0005,
-    "training_device": "mps"
+    "training_device": "auto"
   },
   "retinanet": {
     "owner": "Nathan Vella",

@@ -1,17 +1,17 @@
 """Kurt Abela's Faster R-CNN recipe and adapter for the shared v3 evaluator."""
 
-from datetime import datetime, timezone
 from functools import partial
 from pathlib import Path
 from pickle import UnpicklingError
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from . import DATA, DATASET_ROOT, EVAL, MANIFEST_PATH, MODELS, PROJECT, ROOT
-from .checkpoints import checkpoint
+from . import DATA, DATASET_ROOT, EVAL, MANIFEST_PATH, MODELS, PROJECT
+from .checkpoints import checkpoint, register
 from .data import audit, read_rows
 from .evaluation import ground_truth, score, test_rows, write_csv, write_predictions
 from .paths import detector_paths
+from .training import Run, resolve_run, training_config
 
 DETECTOR = "faster_rcnn"
 SETTINGS = MODELS[DETECTOR]
@@ -215,6 +215,49 @@ def best_row(history):
     return max(history, key=lambda row: row["val_ap50_95"])
 
 
+def epochs_without_improvement(history):
+    """Ties retain the earlier winner and count towards patience."""
+    return history[-1]["epoch"] - best_row(history)["epoch"] if history else 0
+
+
+def sampling_state(device, train_loader, val_loader):
+    import random
+    import numpy as np
+    import torch
+
+    # Store NumPy's keys as plain integers for torch.load(weights_only=True).
+    name, keys, *rest = np.random.get_state()
+    state = {
+        "python": random.getstate(),
+        "numpy": (name, keys.tolist(), *rest),
+        "torch": torch.get_rng_state(),
+        "train_loader": train_loader.generator.get_state(),
+        "val_loader": val_loader.generator.get_state(),
+    }
+    if device.type == "cuda":
+        state["cuda"] = torch.cuda.get_rng_state(device)
+    elif device.type == "mps":
+        state["mps"] = torch.mps.get_rng_state()
+    return state
+
+
+def restore_sampling(state, device, train_loader, val_loader):
+    import random
+    import numpy as np
+    import torch
+
+    random.setstate(state["python"])
+    name, keys, *rest = state["numpy"]
+    np.random.set_state((name, np.asarray(keys, dtype=np.uint32), *rest))
+    torch.set_rng_state(state["torch"])
+    train_loader.generator.set_state(state["train_loader"])
+    val_loader.generator.set_state(state["val_loader"])
+    if device.type == "cuda":
+        torch.cuda.set_rng_state(state["cuda"], device)
+    elif device.type == "mps":
+        torch.mps.set_rng_state(state["mps"])
+
+
 def sync_run_files(run, saved, staged):
     """Materialize history and the current winner from the committed epoch state."""
     import shutil
@@ -231,37 +274,81 @@ def sync_run_files(run, saved, staged):
     (staged / "history.csv").replace(run / "history.csv")
 
 
-def train(*, resume_run_dir=None, through_epoch=SETTINGS["epochs"], allow_download=False):
-    import fcntl
-
+def training_device():
     import torch
 
-    if type(through_epoch) is not int or through_epoch < 1:
-        raise ValueError("Choose a positive integer target epoch.")
-    if not torch.backends.mps.is_available():
-        raise RuntimeError("Training and resume require an MPS-enabled PyTorch environment.")
-
-    audit()
-    if resume_run_dir is None:
-        run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        run = PATHS.training / run_id
-        run.mkdir(parents=True, exist_ok=False)
-    else:
-        run = (ROOT / resume_run_dir).resolve()
-        if run.parent != PATHS.training.resolve() or not (run / "last.pt").is_file():
-            raise ValueError("Resume from a run containing last.pt directly under PATHS.training.")
-
-    with (run / ".lock").open("a") as lock, TemporaryDirectory(dir=run) as staging:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        _train_run(run, Path(staging), through_epoch, resume_run_dir is not None, allow_download)
-        summary = PATHS.export_training_tables(run, "history.csv")
-    print(f"Run files: {run}\nTraining history: {summary}")
-    return run
+    requested = SETTINGS["training_device"]
+    if requested in ("auto", "cuda") and torch.cuda.is_available():
+        return torch.device("cuda")
+    if requested in ("auto", "mps") and torch.backends.mps.is_available():
+        return torch.device("mps")
+    raise RuntimeError(f"No training accelerator for {requested!r}. Use CUDA or Apple MPS.")
 
 
-def _train_run(run, staged, through_epoch, resume, allow_download):
+def _register_winner(folder, best):
+    """Register only a completed run's best checkpoint, including pre-registration runs."""
+    saved = read_checkpoint(best)
+    history = read_rows(folder / "history.csv")
+    winner = max(history, key=lambda row: float(row["val_ap50_95"]))
+    if saved["epoch"] != int(winner["epoch"]) or saved["epoch"] != best_row(saved["history"])["epoch"]:
+        raise ValueError("The checkpoint does not match the full validation history.")
+    target = register(DETECTOR, best, filename=f"{folder.name}.pt")
+    print(f"Registered Faster R-CNN checkpoint: {target.name}")
+    return Run(folder, weights=target)
+
+
+def train(*, force=False, allow_download=False):
+    """Reuse, resume or train the configured Faster R-CNN baseline."""
+    import torch
+    import torchvision
+    from filelock import FileLock
+
+    identity = training_config(DETECTOR)
+    identity.update(torch=str(torch.__version__), torchvision=str(torchvision.__version__))
+    PATHS.training.mkdir(parents=True, exist_ok=True)
+    # Lock before choosing a run so two kernels cannot start the same baseline.
+    with FileLock(str(PATHS.training / ".training.lock"), timeout=0):
+        plan = resolve_run(DETECTOR, identity, force=force)
+        if plan.weights:
+            # resolve_run verifies the completion record or the registry checksum.
+            if plan.weights.parent != PATHS.weights:
+                return _register_winner(plan.folder, plan.weights)
+            print(f"Verified Faster R-CNN checkpoint: {plan.weights.name}")
+            return plan
+
+        device = training_device()
+        audit()
+        if not plan.resume:
+            plan.start(identity)
+        run = plan.folder
+        print("Resuming" if plan.resume else "Starting", run.name, "on", device, flush=True)
+        with TemporaryDirectory(dir=run) as staging:
+            staged = Path(staging)
+            with torch.backends.cudnn.flags(enabled=True, benchmark=False, deterministic=True):
+                _train_run(run, staged, SETTINGS["epochs"], plan.resume, allow_download, device)
+            best = run / "best.pt"
+            winner = read_checkpoint(best)
+            if winner["epoch"] != best_row(winner["history"])["epoch"]:
+                raise ValueError("The saved checkpoint is not the validation winner.")
+            # Keep optimiser state only in last.pt. The winner is portable for inference.
+            winner.pop("optimizer_state_dict", None)
+            winner.pop("sampling", None)
+            torch.save(winner, staged / "best.pt")
+            (staged / "best.pt").replace(best)
+            PATHS.export_training_tables(run, "history.csv")
+            plan.finish(best)
+        print(f"Completed {run.name} | Best epoch {winner['epoch']}")
+        return _register_winner(run, best)
+
+
+def _train_run(run, staged, through_epoch, resume, allow_download, device):
+    import random
+    import numpy as np
     import torch
 
+    patience = SETTINGS["patience"]
+    if any(type(n) is not int or n < 1 for n in (through_epoch, patience)):
+        raise ValueError("Both epochs and patience must be positive integers.")
     history = []
     if resume:
         saved = read_checkpoint(run / "last.pt")
@@ -269,13 +356,17 @@ def _train_run(run, staged, through_epoch, resume, allow_download):
         if [row["epoch"] for row in history] != list(range(1, saved["epoch"] + 1)):
             raise ValueError("Checkpoint history does not match the saved epoch.")
         sync_run_files(run, saved, staged)
-        if saved["epoch"] >= through_epoch:
-            print(f"Epoch {through_epoch} is already complete.")
+        # A crash can happen after last.pt is committed but before the run is marked complete.
+        if saved["epoch"] >= through_epoch or epochs_without_improvement(history) >= patience:
+            print("Stopping condition already met. Recovering the validation winner.")
             return
-        print("Resuming with reset RNG state. The original shuffle and sampling state was not saved.")
+        if saved["training_device"] != str(device) or "sampling" not in saved:
+            raise ValueError("Resume on the original device with a checkpoint containing sampling state.")
 
-    device = torch.device(SETTINGS["training_device"])
-    torch.manual_seed(PROJECT["seed"])
+    seed = PROJECT["seed"]
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
     rows = read_rows(MANIFEST_PATH)
     train_loader = make_loader((row for row in rows if row["split"] == "train"), shuffle=True)
     val_loader = make_loader((row for row in rows if row["split"] == "val"), shuffle=False)
@@ -289,6 +380,8 @@ def _train_run(run, staged, through_epoch, resume, allow_download):
     )
     if resume:
         optimizer.load_state_dict(saved["optimizer_state_dict"])
+        # Model construction consumes random numbers. Restore the streams afterwards.
+        restore_sampling(saved["sampling"], device, train_loader, val_loader)
         del saved
 
     for epoch in range(len(history) + 1, through_epoch + 1):
@@ -298,16 +391,25 @@ def _train_run(run, staged, through_epoch, resume, allow_download):
         if len(losses) != len(train_loader):
             raise RuntimeError("Incomplete training epoch.")
         ap50, ap50_95 = evaluate_validation(model, val_loader, device)
+        if not (0 <= ap50 <= 1 and 0 <= ap50_95 <= 1):
+            raise ValueError("Invalid validation AP.")
         row = dict(epoch=epoch, train_loss=sum(losses) / len(losses), val_ap50=ap50,
                    val_ap50_95=ap50_95, elapsed_minutes=(perf_counter() - start) / 60)
         history.append(row)
+        winner = best_row(history)
+        stale = epochs_without_improvement(history)
         saved = {
             "data": DATA_IDENTITY, "epoch": epoch, "history": history,
-            "best_val_ap50_95": best_row(history)["val_ap50_95"],
+            "training_device": str(device), "best_val_ap50_95": winner["val_ap50_95"],
+            "sampling": sampling_state(device, train_loader, val_loader),
             "model_state_dict": model.state_dict(), "optimizer_state_dict": optimizer.state_dict(),
         }
         torch.save(saved, staged / "last.pt")
         (staged / "last.pt").replace(run / "last.pt")
         sync_run_files(run, saved, staged)
         print(f"Epoch {epoch}: loss={row['train_loss']:.4f}, validation AP50={ap50:.2%}, "
-              f"AP50–95={ap50_95:.2%}", flush=True)
+              f"AP50–95={ap50_95:.2%} | Best epoch {winner['epoch']} | "
+              f"Without improvement {stale}/{patience}", flush=True)
+        if stale >= patience:
+            print(f"Early stopping at epoch {epoch}. Restoring epoch {winner['epoch']} for inference.")
+            break

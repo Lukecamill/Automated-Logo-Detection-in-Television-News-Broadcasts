@@ -54,6 +54,154 @@ class CheckpointHandlingTests(unittest.TestCase):
 @unittest.skipUnless(all(find_spec(lib) for lib in ("torch", "torchvision", "PIL")),
                      "Install configs/requirements-faster-rcnn.txt for tensor fixtures")
 class DetectorFixtureTests(unittest.TestCase):
+    def test_auto_device_prefers_cuda_then_mps(self):
+        import torch
+        from pipeline.faster_rcnn import SETTINGS, training_device
+
+        with (
+            patch.dict(SETTINGS, training_device="auto"),
+            patch.object(torch.cuda, "is_available", return_value=True) as cuda,
+            patch.object(torch.backends.mps, "is_available", return_value=True) as mps,
+        ):
+            self.assertEqual(training_device().type, "cuda")
+            cuda.return_value = False
+            self.assertEqual(training_device().type, "mps")
+            mps.return_value = False
+            with self.assertRaisesRegex(RuntimeError, "accelerator"):
+                training_device()
+
+    def test_auto_training_resumes_then_reuses_winner_without_an_accelerator(self):
+        import torch
+        from pipeline.faster_rcnn import train
+
+        def simulate(run, staged, epochs, resume, allow_download, device):
+            row = {"epoch": 1, "val_ap50_95": 0.4}
+            saved = dict(data=DATA_IDENTITY, epoch=1, history=[row],
+                         model_state_dict={}, optimizer_state_dict={})
+            torch.save(saved, run / "last.pt")
+            if not resume:
+                raise InterruptedError
+            sync_run_files(run, saved, staged)
+
+        with tempfile.TemporaryDirectory() as temp, patch("pipeline.paths.ROOT", Path(temp)):
+            paths = detector_paths(DETECTOR)
+            paths.weights.mkdir(parents=True)
+            (paths.weights / "manifest.json").write_text('{"selected":null,"files":{}}')
+            with (
+                patch("pipeline.faster_rcnn.PATHS", paths),
+                patch("pipeline.faster_rcnn.audit"),
+                patch("pipeline.faster_rcnn.training_device", return_value="cuda") as device,
+                patch("pipeline.faster_rcnn._train_run", side_effect=simulate) as fit,
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                with self.assertRaises(InterruptedError):
+                    train()
+                self.assertEqual(list(paths.weights.glob("*.pt")), [])
+                completed = train()
+                self.assertEqual(completed.weights, paths.weights / f"{completed.folder.name}.pt")
+                record = json.loads((paths.weights / "manifest.json").read_bytes())
+                self.assertEqual(record["selected"], completed.weights.name)
+                self.assertEqual(record["training"][completed.weights.name]["run"], completed.folder.name)
+                self.assertEqual(fit.call_args_list[0].args[0], completed.folder)
+                self.assertTrue(fit.call_args_list[1].args[3])
+                self.assertNotIn("optimizer_state_dict", torch.load(completed.weights, weights_only=True))
+                device.side_effect = AssertionError("Saved weights should skip training")
+                self.assertEqual(train().weights, completed.weights)
+                self.assertEqual(fit.call_count, 2)
+
+    def test_registers_completed_local_winner_once_and_keeps_earlier_runs(self):
+        import torch
+        from pipeline import faster_rcnn as detector
+        from pipeline.checkpoints import checkpoint
+        from pipeline.training import resolve_run, training_config
+
+        with tempfile.TemporaryDirectory() as temp, patch("pipeline.paths.ROOT", Path(temp)):
+            paths = detector_paths(DETECTOR)
+            paths.weights.mkdir(parents=True)
+            (paths.weights / "manifest.json").write_text('{"selected":null,"files":{}}')
+            config = training_config(DETECTOR)
+            with (
+                patch.object(detector, "PATHS", paths),
+                patch.object(detector, "training_device", side_effect=AssertionError("Unexpected training")),
+                patch.object(detector, "evaluate_saved", side_effect=AssertionError("Unexpected testing")),
+                patch.object(detector, "register", wraps=register) as register_best,
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                for i in range(2):
+                    plan = resolve_run(DETECTOR, config, force=True)
+                    plan.start(config)
+                    best = plan.folder / "best.pt"
+                    row = {"epoch": 1, "val_ap50_95": 0.4}
+                    torch.save(dict(data=DATA_IDENTITY, epoch=1, history=[row],
+                                    model_state_dict={"trial": i}), best)
+                    (plan.folder / "history.csv").write_text("epoch,val_ap50_95\n1,0.4\n2,0.3\n")
+                    plan.finish(best)
+                    expected = paths.weights / f"{plan.folder.name}.pt"
+                    self.assertEqual(detector.train().weights, expected)
+                    self.assertEqual(checkpoint(DETECTOR), expected)
+                    self.assertEqual(detector.train().weights, expected)
+                    self.assertEqual(register_best.call_count, i + 1)
+                self.assertEqual(len(list(paths.weights.glob("*.pt"))), 2)
+                self.assertFalse(paths.evaluation.exists())
+
+    def test_patience_and_sampling_survive_an_interruption(self):
+        import random
+        import numpy as np
+        import torch
+        from pipeline import faster_rcnn as detector
+
+        # No model training or dataset access. AP50 improves while AP50-95 stalls.
+        scores = [0.11, 0.20, 0.20, 0.17, 0.18, 0.30]
+        draws = []
+
+        def loader(rows, *, shuffle):
+            return torch.utils.data.DataLoader(
+                list(range(6)), batch_size=6, shuffle=shuffle,
+                generator=torch.Generator().manual_seed(42),
+            )
+
+        def batches(model, data, optimizer, device):
+            draws.append((next(iter(data)).tolist(), random.random(), np.random.rand(),
+                          torch.rand(1).item()))
+            return [0.1]
+
+        def validate(model, data, device):
+            step = len(draws)
+            next(iter(data))
+            return step / 10, scores[step - 1]
+
+        with (
+            tempfile.TemporaryDirectory() as temp,
+            patch.dict(detector.SETTINGS, patience=3),
+            patch.object(detector, "read_rows", return_value=[]),
+            patch.object(detector, "make_loader", side_effect=loader),
+            patch.object(detector, "build_model", side_effect=lambda **kw: torch.nn.Linear(1, 1)) as build,
+            patch.object(detector, "train_batches", side_effect=batches),
+            patch.object(detector, "evaluate_validation", side_effect=validate),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            def simulate(name, limit, resume=False):
+                folder = Path(temp) / name
+                staged = folder / "stage"
+                staged.mkdir(parents=True, exist_ok=True)
+                detector._train_run(folder, staged, limit, resume, False, torch.device("cpu"))
+                return detector.read_checkpoint(folder / "last.pt")
+
+            complete = simulate("uninterrupted", 6)
+            self.assertEqual(complete["epoch"], 5)
+            self.assertEqual(detector.read_checkpoint(Path(temp) / "uninterrupted/best.pt")["epoch"], 2)
+            uninterrupted = draws.copy()
+            draws.clear()
+            self.assertEqual(simulate("resumed", 3)["epoch"], 3)
+            resumed = simulate("resumed", 6, resume=True)
+            self.assertEqual(resumed["epoch"], 5)
+            self.assertEqual(draws, uninterrupted)
+            self.assertEqual(detector.read_checkpoint(Path(temp) / "resumed/best.pt")["epoch"], 2)
+            # If interrupted while finalising the run, do not train an extra epoch.
+            build.reset_mock()
+            simulate("resumed", 6, resume=True)
+            build.assert_not_called()
+
     def test_image_targets_and_partial_batches(self):
         import torch
         from PIL import Image
