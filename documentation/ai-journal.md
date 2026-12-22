@@ -45,9 +45,19 @@ AI assistance was used for programming and explanation during this work, rather 
 
 ### Kurt Abela · Faster R-CNN
 
-- **Tool, date and purpose** — [Complete]
-- **Prompt and response evidence** — [Add the exchange or screenshot]
-- **What changed and how I checked it** — [Complete in your own words]
+**22 December 2026 · OpenAI Codex.** Repository assistance for Kurt’s Person 2 contribution. The exchange covered v3 exploratory analysis, Faster R-CNN reproducibility, synthetic verification and report drafting.
+
+**Prompt excerpts from the session**
+
+> Work on Kurt Abela’s Person 2 contribution to LogoSpotter-G9 for ARI3129. Implement Jake’s recommendations for the shared EDA, Faster R-CNN, and Kurt’s report and AI-journal material.
+
+> Do not train or resume any model, take an optimizer step, or run a training smoke test or pilot. Use unit tests, synthetic fixtures, mocked predictions, and fresh-kernel checks.
+
+**Response excerpt from the session**
+
+> The fetched base reproduces the macOS `/var` versus `/private/var` failure. I’ll normalize the recorded path before checking that it stays inside the run directory. The Faster R-CNN manifest has no selected checkpoint, so I’ll verify evaluation with fixtures and leave the v3 metrics pending.
+
+**Changes and checks.** Codex corrected the notebook’s historical EDA captions against the audited v3 counts and replaced the old training example commentary with descriptions based on stored box counts, sizes and filenames. The assistant used existing labels for summaries and checked the shared export with synthetic predictions. No optimizer step, model training or AI annotation review took place. The blurred or occluded example and Kurt’s participation details require human confirmation. [EDA notebook](../notebooks/1_EDA.ipynb) · [Detector notebook](../notebooks/2_FasterRCNN_KurtAbela.ipynb) · [Fixture tests](../tests/test_faster_rcnn.py)
 
 ### Nathan Vella · RetinaNet
 
@@ -103,7 +113,7 @@ Inspection of predictions revealed incorrect detections and missed logos. The tr
 
 ### Kurt Abela
 
-[Write your own reflection. What did you learn or find surprising? Which use helped most? Where did checking the output take more time than it saved? How has your view of AI in academic work changed?]
+[Kurt to write or confirm in his own words. Reflect on checking the refreshed EDA against the frozen manifest, what the synthetic export established, and which claims still require human review or real test results.]
 
 ### Nathan Vella
 

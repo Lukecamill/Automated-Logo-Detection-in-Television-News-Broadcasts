@@ -36,7 +36,7 @@ This checks the frozen export, verifies the validation winner, runs CPU inferenc
 
 - [Shared tools](requirements.txt) include JupyterLab, IPython, NumPy, pandas, Matplotlib, Pillow, PyYAML and pycocotools. Install with `python -m pip install -r requirements.txt` for EDA only.
 - [YOLO26](configs/requirements-yolo26.txt) adds PyTorch, TorchVision, Ultralytics and faster-coco-eval. [Faster R-CNN](configs/requirements-faster-rcnn.txt) uses a separate environment with TorchMetrics and a different PyTorch pair. The Faster R-CNN training environment uses Apple MPS.
-- Launch `jupyter lab` from the root and select the intended environment. Set `RUN_EDA = True` in [the EDA notebook](notebooks/1_EDA.ipynb) to regenerate [the v3 tables and figures](results/eda/). Training remains opt-in.
+- Launch `jupyter lab` from the root and select the intended environment. Run all cells in [the EDA notebook](notebooks/1_EDA.ipynb) to regenerate [the v3 tables and figures](results/eda/). Training remains opt-in.
 
 ## Notebooks
 
