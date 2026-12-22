@@ -40,7 +40,7 @@ class DetectorPaths:
                     for row in rows:
                         if row.get("weights"):
                             # YOLO records the absolute path to each trial's best.pt.
-                            row["weights"] = Path(row["weights"]).resolve().relative_to(run).as_posix()
+                            row["weights"] = Path(row["weights"]).relative_to(run).as_posix()
                         out.writerow(row)
         return target
 

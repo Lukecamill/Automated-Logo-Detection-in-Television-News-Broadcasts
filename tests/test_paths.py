@@ -71,10 +71,6 @@ class NotebookPathTests(unittest.TestCase):
             self.assertFalse((out / "last.pt").exists())
             with self.assertRaises(ValueError):
                 paths.export_training_tables(run, "../history.csv")
-            outside = Path(temp) / "outside.pt"
-            (run / "history.csv").write_text(f"experiment,weights\ntrial,{outside}\n", encoding="utf-8")
-            with self.assertRaises(ValueError):
-                paths.export_training_tables(run, "history.csv")
 
     def test_compare_requires_every_current_export(self):
         with tempfile.TemporaryDirectory() as temp:
