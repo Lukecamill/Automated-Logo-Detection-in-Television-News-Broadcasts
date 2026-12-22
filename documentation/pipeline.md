@@ -32,10 +32,12 @@ The original search shuffled videos for 200 seeds starting at 42 and greedily mi
 | Detector key | Manifest | Selection |
 | --- | --- | --- |
 | `yolo26` | [YOLO26](../weights/yolo26/manifest.json) | Highest validation AP50–95 among four runs |
-| `faster_rcnn` | [Faster R-CNN](../weights/faster_rcnn/manifest.json) | No published v3 weights |
+| `faster_rcnn` | [Faster R-CNN](../weights/faster_rcnn/manifest.json) | [Baseline](../results/faster_rcnn/training/baseline_20261222T213629671419Z/history.csv), selected at epoch 6 with 14.00% validation AP50–95 |
 | `retinanet` | [RetinaNet](../weights/retinanet/manifest.json) | No published v3 weights |
 | `rfdetr` | [RF-DETR](../weights/rfdetr/manifest.json) | No published v3 weights |
 | `ssd` | [SSD](../weights/ssd/manifest.json) | `augmentation.pt`, selected at epoch 28 with 9.59% validation AP50–95 |
+
+The Faster R-CNN baseline is stored in [four numbered ZIP parts](../weights/faster_rcnn/). Keep all four files together. The first `python -m pipeline check` or notebook load joins them locally, checks the ZIP digest, then verifies the extracted `.pt` against the manifest before installing it. Later runs use the verified `.pt`. If a part is missing or corrupt, restore it from Git and rerun the check. Extraction requires no network connection or Git LFS.
 
 For a saved run, `from pipeline.checkpoints import checkpoint` provides a verified path. For example, `checkpoint("yolo26")` resolves the validation winner and `checkpoint("yolo26", "baseline_aug.pt")` resolves a named alternative. The framework-specific loader still needs the matching architecture. The YOLO notebook loads the selected file automatically. Its optional `CHECKPOINT` setting uses the filename stem, such as `baseline_aug`.
 

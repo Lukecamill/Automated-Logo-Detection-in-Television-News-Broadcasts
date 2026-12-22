@@ -1,11 +1,13 @@
 """Find and verify validation-selected files without falling back to training."""
 
+import hashlib
 import json
 import shutil
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory, TemporaryFile
 from urllib.parse import urlsplit
 from urllib.request import urlopen
+from zipfile import ZipFile
 
 from . import MODELS, ROOT, read_json, sha256
 from .paths import detector_paths
@@ -13,6 +15,33 @@ from .paths import detector_paths
 
 def manifest_path(detector):
     return detector_paths(detector).weights / "manifest.json"
+
+
+def _restore_archive(path, archive, digest):
+    """Join the numbered ZIP volumes and install only the verified checkpoint."""
+    with TemporaryFile() as joined:
+        for index in range(1, archive["parts"] + 1):
+            part = path.with_suffix(f".zip.{index:03}")
+            # A missing volume must stop resolution before it can default to training.
+            if not part.is_file():
+                raise ValueError(f"Missing checkpoint archive part {part.name}. Restore it from Git.")
+            with part.open("rb") as source:
+                shutil.copyfileobj(source, joined)
+        joined.seek(0)
+        if hashlib.file_digest(joined, "sha256").hexdigest() != archive["sha256"]:
+            raise ValueError(f"Archive checksum mismatch for {path.name}. Restore all parts from Git.")
+        joined.seek(0)
+        with ZipFile(joined) as bundle:
+            if (bundle.namelist() != [path.name]
+                    or bundle.getinfo(path.name).file_size != archive["uncompressed_bytes"]):
+                raise ValueError(f"Unexpected checkpoint archive contents for {path.name}")
+            with TemporaryDirectory(dir=path.parent) as folder:
+                staged = Path(folder) / "weights.tmp"
+                with bundle.open(path.name) as source, staged.open("wb") as target:
+                    shutil.copyfileobj(source, target)
+                if sha256(staged) != digest:
+                    raise ValueError(f"Restored checkpoint checksum mismatch for {path.name}")
+                staged.replace(path)
 
 
 def checkpoint(detector, filename=None):
@@ -25,6 +54,10 @@ def checkpoint(detector, filename=None):
     if name not in record["files"] or Path(name).name != name or "/" in name or "\\" in name:
         raise ValueError(f"{detector}: unknown checkpoint {name!r}")
     path = manifest.parent / name
+    archive = record.get("archives", {}).get(name)
+    if not path.exists() and archive:
+        _restore_archive(path, archive, record["files"][name])
+        return path
     if not path.is_file():
         raise FileNotFoundError(f"Place the published {name} in {manifest.parent}")
     if sha256(path) != record["files"][name]:

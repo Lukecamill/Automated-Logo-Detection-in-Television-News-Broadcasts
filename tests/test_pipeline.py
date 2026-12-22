@@ -4,8 +4,10 @@ import io
 import json
 import tempfile
 import unittest
+from hashlib import sha256
 from pathlib import Path
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from pipeline import DATA, MODELS, ROOT
 from pipeline.checkpoints import checkpoint, fetch, register
@@ -67,6 +69,44 @@ class CheckpointTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "contents"):
                 checkpoint("ssd")
 
+
+    def test_split_archive_restores_verified_weights_and_reuses_them(self):
+        with tempfile.TemporaryDirectory() as temp, patch("pipeline.paths.ROOT", Path(temp)):
+            folder = Path(temp, "weights", "faster_rcnn")
+            folder.mkdir(parents=True)
+            data = b"checkpoint fixture"
+            packed = io.BytesIO()
+            with ZipFile(packed, "w") as archive:
+                archive.writestr("baseline.pt", data)
+            content = packed.getvalue()
+            record = {
+                "selected": "baseline.pt", "files": {"baseline.pt": sha256(data).hexdigest()},
+                "archives": {"baseline.pt": {"parts": 2, "sha256": sha256(content).hexdigest(),
+                                              "uncompressed_bytes": len(data)}},
+            }
+            index = folder / "manifest.json"
+            index.write_text(json.dumps(record))
+            first = folder / "baseline.zip.001"
+            last = folder / "baseline.zip.002"
+            target = folder / "baseline.pt"
+            first.write_bytes(content[:24])
+            with self.assertRaisesRegex(ValueError, "Missing checkpoint archive part"):
+                checkpoint("faster_rcnn")
+            last.write_bytes(b"damaged")
+            with self.assertRaisesRegex(ValueError, "Archive checksum"):
+                checkpoint("faster_rcnn")
+            self.assertFalse(target.exists())
+
+            last.write_bytes(content[24:])
+            index.write_text(json.dumps({**record, "files": {"baseline.pt": "bad digest"}}))
+            with self.assertRaisesRegex(ValueError, "Restored checkpoint checksum"):
+                checkpoint("faster_rcnn")
+            self.assertFalse(target.exists())
+            index.write_text(json.dumps(record))
+            self.assertEqual(fetch("faster_rcnn").read_bytes(), data)
+            with patch("pipeline.checkpoints._restore_archive") as restore:
+                self.assertEqual(checkpoint("faster_rcnn"), target)
+                restore.assert_not_called()
 
     def test_release_download_and_checksum(self):
         with tempfile.TemporaryDirectory() as temp, patch("pipeline.paths.ROOT", Path(temp)):

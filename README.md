@@ -6,7 +6,7 @@ This project locates physical logos on products, signs, clothing, vehicles and o
 
 [Public annotated Roboflow dataset · v3](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/dataset/3) · [Browse images and annotations](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/browse) · [Pipeline guide](documentation/pipeline.md)
 
-The repository includes 1,500 original News Graphics Dataset (NGD) frames with metadata, one grouped export of 1,499 distinct frames and checkpoints for four YOLO26n experiments and five SSD experiments. The [duplicate record](documentation/pipeline.md#data) accounts for the difference. A fresh clone can run data checks and evaluate the saved detector without a Roboflow key.
+The repository includes 1,500 original News Graphics Dataset (NGD) frames with metadata, one grouped export of 1,499 distinct frames and checkpoints for four YOLO26n experiments, five SSD experiments and the Faster R-CNN baseline. The [duplicate record](documentation/pipeline.md#data) accounts for the difference. A fresh clone can run data checks and evaluate the saved detector without a Roboflow key.
 
 ## Quick start
 
@@ -19,7 +19,7 @@ python -m pipeline check
 python -m unittest discover -s tests -v
 ```
 
-On Windows with the Python launcher, use `py -3.12` in place of `python` until the virtual environment is active. The checks above use only the standard library.
+On Windows with the Python launcher, use `py -3.12` in place of `python` until the virtual environment is active. The checks above use only the standard library. The first `python -m pipeline check` restores the Faster R-CNN weights from the [four ZIP parts](weights/faster_rcnn/) and verifies the file. The notebook can also restore them automatically.
 
 ### Run the saved model
 

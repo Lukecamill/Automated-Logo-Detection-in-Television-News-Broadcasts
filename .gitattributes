@@ -8,6 +8,7 @@ results/**/*.csv text eol=lf
 *.yaml text eol=lf
 *.jpg binary
 *.pt binary
+*.zip.[0-9][0-9][0-9] binary
 *.pdf binary
 # Preserve the exported bytes used for fingerprinting on every OS.
 data/ngd_group9/frame_metadata.csv -text whitespace=cr-at-eol
