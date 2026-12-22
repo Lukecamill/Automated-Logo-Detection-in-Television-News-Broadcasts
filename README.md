@@ -63,8 +63,8 @@ This checks the frozen export, verifies the validation winner, runs CPU inferenc
 | [results/](results/) | [EDA](results/eda/), one folder per detector for training summaries and evaluation exports, and [comparison](results/comparison/) |
 | `runs/` | Ignored local experiments, downloads, resumable checkpoints and prediction previews |
 | [archive/](archive/) | Historical pre-reannotation results, excluded from comparison |
-| [documentation/reports/](documentation/reports/) and [documentation/latex/](documentation/latex/) | Individual Markdown contributions and LaTeX report assembly |
-| [documentation/](documentation/) | [Project specification](documentation/ARI3129-project-brief.pdf), [technical report](documentation/technical-report.md), [AI journal](documentation/ai-journal.md) and [pipeline guide](documentation/pipeline.md) |
+| [documentation/reports/](documentation/reports/) and [documentation/latex/](documentation/latex/) | Individual Markdown contributions and [LaTeX build instructions](documentation/pipeline.md#technical-report) |
+| [documentation/](documentation/) | [Project specification](documentation/ARI3129-project-brief.pdf), [technical report (PDF)](documentation/latex/technical-report.pdf), [AI journal](documentation/ai-journal.md) and [pipeline guide](documentation/pipeline.md) |
 
 ## Data attribution
 

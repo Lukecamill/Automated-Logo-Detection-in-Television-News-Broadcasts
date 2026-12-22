@@ -1,6 +1,6 @@
 # Luke Camilleri · YOLO26n
 
-Author draft for the [technical report](../technical-report.md) · [Detector notebook](../../notebooks/2_YOLO26_LukeCamilleri.ipynb) · [AI journal](../ai-journal.md)
+Author draft for the [technical report](../latex/technical-report.pdf) · [Build guide](../pipeline.md#technical-report) · [Detector notebook](../../notebooks/2_YOLO26_LukeCamilleri.ipynb) · [AI journal](../ai-journal.md)
 
 ## Shared contribution
 

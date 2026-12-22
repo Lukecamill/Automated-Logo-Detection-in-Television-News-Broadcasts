@@ -1,6 +1,6 @@
 # Jake Desira · SSD
 
-Author draft for the [technical report](../technical-report.md) · [Detector notebook](../../notebooks/2_SSD_JakeDesira.ipynb) · [AI journal](../ai-journal.md)
+Author draft for the [technical report](../latex/technical-report.pdf) · [Build guide](../pipeline.md#technical-report) · [Detector notebook](../../notebooks/2_SSD_JakeDesira.ipynb) · [AI journal](../ai-journal.md)
 
 ## Shared contribution
 

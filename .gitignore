@@ -39,11 +39,10 @@ dist/
 /notebooks/frame_metadata.csv
 
 # Experiments and downloads are local. Compact tables and figures live in results/.
-/output/pdf/
 /documentation/latex/*.aux
 /documentation/latex/*.out
 /documentation/latex/*.toc
-/documentation/latex/*.pdf
+/documentation/latex/main.pdf
 /documentation/latex/*.synctex.gz
 runs/
 *_results/

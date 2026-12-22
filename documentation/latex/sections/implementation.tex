@@ -1,7 +1,7 @@
 \section{Implementation of the Object Detectors}
 
 The notebooks read the same image directories, metadata and source-video assignments. They keep training state separate from selected weights. The pipeline records a SHA-256 digest for each published checkpoint and verifies it before inference. Each test export includes the split digest, model digest, dataset fingerprint, evaluation settings and device. These checks let a second contributor identify a mismatched model or split before aggregating results.
-\input{build/reproduction}
+\input{../../runs/latex/reproduction}
 
 \subsection{YOLO26n training and selection}
 \byline{Luke Camilleri}
@@ -23,4 +23,4 @@ Adjusted regularisation & 0.0010 & 0.0010 & 24 & 33.45 & \textbf{16.82} \\
 \end{table}
 
 The highest validation AP$_{50:95}$ selected \texttt{tuned\_regularisation.pt}. Its lead over the lower learning rate run was about 0.012 percentage points. One seed per configuration gives little evidence that the order would hold across repeated training runs.
-\input{build/implementations}
+\input{../../runs/latex/implementations}

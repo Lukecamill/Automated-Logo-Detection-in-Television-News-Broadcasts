@@ -97,3 +97,27 @@ The original [Ultralytics benchmark](../results/yolo26/final_benchmarks.csv) and
 ## Historical results
 
 [YOLO11 metrics](../archive/pre-reannotation/comparison_metrics.csv) and [Faster R-CNN history](../archive/pre-reannotation/experiments/faster_rcnn_20261209T155715Z/history.csv) refer to earlier labels. They are excluded from v3 comparison. The [repository at the previous revision](https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts/tree/4612b9b) retains the prior v1 export, split copies and run outputs in its history.
+
+## Technical report
+
+[Read the report (PDF)](latex/technical-report.pdf) · [LaTeX source](latex/main.tex) · [Shared sections](latex/sections/) · [Separate AI journal](ai-journal.md)
+
+| Author | Editable Markdown | Shared section |
+| --- | --- | --- |
+| Luke Camilleri | [YOLO26n](reports/Luke_Camilleri.md) | Annotation and grouped split |
+| Kurt Abela | [Faster R-CNN](reports/Kurt_Abela.md) | Exploratory data analysis |
+| Nathan Vella | [RetinaNet](reports/Nathan_Vella.md) | Evaluation protocol |
+| Tristin Bezzina | [RF-DETR](reports/Tristin_Bezzina.md) | Comparison |
+| Jake Desira | [SSD](reports/Jake_Desira.md) | Reproducibility |
+
+Each author edits one Markdown file. Keep the four `##` headings, write below the relevant heading outside the `<!-- ... -->` comments and use `###` for any subheadings. The comments hold the writing prompts and an example table. The build omits empty sections and adds the contributor's name to each filled section. Links to files in the repository use paths relative to the draft, such as `[validation](../../results/yolo26/validation_benchmarks.csv)`. For a numbered figure use an image on its own line with a descriptive caption, for example `![Logo centres across the grouped export](../../results/eda/size-position.png)`.
+
+The [build script](latex/build.py) places the annotation and EDA contributions in Section 3, reproducibility and detector implementations in Section 4, evaluation and comparison in Section 5, and author references in Section 7.
+
+Use Python 3.12 with [Pandoc](https://pandoc.org/installing.html) and [Tectonic](https://tectonic-typesetting.github.io/book/latest/getting-started/install.html) on the system path. The tested versions are Pandoc 3.15 and Tectonic 0.17.0. Tectonic downloads missing TeX packages on first use. The figures come from [the saved EDA outputs](../results/eda/). Building the report requires no model training.
+
+```sh
+python documentation/latex/build.py
+```
+
+The build replaces the single report in `documentation/latex/technical-report.pdf` after checking the 20-page limit. Intermediate files stay in `runs/latex/`. Use `--prepare-only` to regenerate the Markdown fragments for a separate TeX run. The AI journal has its own 10-page limit.
