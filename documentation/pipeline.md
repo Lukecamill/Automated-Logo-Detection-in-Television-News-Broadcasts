@@ -27,7 +27,7 @@ The original search shuffled videos for 200 seeds starting at 42 and greedily mi
 
 ## Checkpoints
 
-`python -m pipeline status` reads `weights/<detector>/manifest.json`. A manifest identifies the selected file and SHA-256 digests of the available experiments. Absent selections are reported explicitly. A missing or mismatched file cannot start a training run.
+`python -m pipeline status` reads `weights/<detector>/manifest.json`. A manifest identifies the selected file and SHA-256 digests of the available experiments. Absent selections are reported explicitly. The CLI never trains. Notebook behaviour is described under [Experiments](#experiments).
 
 | Detector key | Manifest | Selection |
 | --- | --- | --- |
@@ -35,14 +35,14 @@ The original search shuffled videos for 200 seeds starting at 42 and greedily mi
 | `faster_rcnn` | [Faster R-CNN](../weights/faster_rcnn/manifest.json) | No published v3 weights |
 | `retinanet` | [RetinaNet](../weights/retinanet/manifest.json) | No published v3 weights |
 | `rfdetr` | [RF-DETR](../weights/rfdetr/manifest.json) | No published v3 weights |
-| `ssd` | [SSD](../weights/ssd/manifest.json) | No published v3 weights |
+| `ssd` | [SSD](../weights/ssd/manifest.json) | `augmentation.pt`, selected at epoch 28 with 9.59% validation AP50–95 |
 
 For a saved run, `from pipeline.checkpoints import checkpoint` provides a verified path. For example, `checkpoint("yolo26")` resolves the validation winner and `checkpoint("yolo26", "baseline_aug.pt")` resolves a named alternative. The framework-specific loader still needs the matching architecture. The YOLO notebook loads the selected file automatically. Its optional `CHECKPOINT` setting uses the filename stem, such as `baseline_aug`.
 
-For a new experiment, keep resumable state and optimiser history in `runs/`. The registration command copies the chosen inference file and records its checksum. Reuse of a filename with different bytes is rejected. The following illustrates a local Faster R-CNN run.
+For a new experiment, keep resumable state and optimiser history in `runs/`. Register the best file directly from the completed run to preserve its configuration signature. Use a unique filename for each experiment. The registration command copies the chosen inference file and records its checksum. Reuse of a filename with different bytes is rejected. The following illustrates a local Faster R-CNN run.
 
 ```sh
-python -m pipeline register faster_rcnn runs/faster_rcnn/train/RUN_ID/best.pt
+python -m pipeline register faster_rcnn runs/faster_rcnn/train/RUN_ID/best.pt --filename baseline.pt
 ```
 
 Local registration does not publish the file. For a large checkpoint, attach the trusted inference file to a GitHub Release, repeat registration with `--url` followed by its public HTTPS asset URL, then version the manifest. Do not put credentials in the URL. Other checkouts can use `python -m pipeline fetch faster_rcnn`. A download must match the stored checksum before it is installed. No network request is made for a verified local copy. For a small Git-tracked checkpoint, allow its specific path in `.gitignore` and commit the file with the manifest. Never publish a manifest whose files are only on one computer.
@@ -65,10 +65,18 @@ The detector keys are [yolo26](../results/yolo26/), [faster_rcnn](../results/fas
 
 ## Experiments
 
+With `FORCE_RETRAIN = False`, [SSD](../notebooks/2_SSD_JakeDesira.ipynb), [YOLO26](../notebooks/2_YOLO26_LukeCamilleri.ipynb) and [Faster R-CNN](../notebooks/2_FasterRCNN_KurtAbela.ipynb) use the [same run selection logic](../pipeline/training.py). Restart the kernel after changing the configuration and run the notebook from the top.
+
+1. Match the dataset fingerprint, split digest, model, experiment settings, seed and evaluation settings. A newer matching local repeat takes priority. Completed runs have a `completed.json` record with the selected path and checksum. A registered file allows a fresh clone to load that experiment without the local run directory.
+2. Resume an interrupted local run from its last completed epoch. An interim `best.pt` is not proof of completion. YOLO checks each trial separately.
+3. If no compatible weights or resumable run exist, **Run All can start training**. A failed checksum stops execution. Use `python -m pipeline fetch DETECTOR` when a published release asset is missing. Unregistered files dropped into `weights/` are ignored.
+4. To repeat an experiment from scratch, set `FORCE_RETRAIN = True` before running the notebook. Restore it to `False` afterwards. Each repeat has its own directory. Publishing the selected file is a separate step.
+
 - **Saved inference.** `python -m pipeline run` audits v3 and scores the selected YOLO26n checkpoint. `--device 0` selects the first CUDA GPU. The two recorded devices used the same weight digest. Model input was 640 × 640. Output coordinates refer to the 512 × 512 export. In the YOLO notebook a relative image or video source resolves from the repository root. Previews go to `runs/yolo26/predict/`.
 - **EDA.** Enable `RUN_EDA` in [1_EDA.ipynb](../notebooks/1_EDA.ipynb). This writes [v3 tables and figures](../results/eda/), including the images used by the report. The saved inline outputs describe the historical baseline.
-- **YOLO26 training.** Install [the YOLO environment](../configs/requirements-yolo26.txt) first. Setting `WORKFLOW = "train"` explicitly starts the [four-experiment search](../configs/yolo26-search.json) with COCO-pretrained `yolo26n.pt`. The first training run can download base weights under `runs/yolo26/pretrained/`. The optional SDK export uses `runs/yolo26/downloads/`. Settings include seed 42, AdamW, batch 32, 30 epochs and patience 7. The grouped export is already local. Leave `INSTALL_DEPENDENCIES` and `DOWNLOAD_EXPORT` false for reproduction. A fresh SDK download additionally requires `roboflow==1.7.5` and an API key entered at the prompt. Any regenerated data must match the grouped fingerprint before comparison.
-- **Faster R-CNN.** Use [the dedicated environment](../configs/requirements-faster-rcnn.txt). Training and resume are separate, explicit notebook flags. The notebook uses COCO pretraining, maps foreground to label 1 and saves an inference candidate in `best.pt` and resumable state in `last.pt`. Its checkpoint dictionary uses `model_state_dict`. The [detector settings](../configs/detectors.json) record the notebook defaults. The MPS training path is specific to Apple hardware. Smoke-test CSVs go under `runs/faster_rcnn/smoke/`. To continue a run, set `RESUME_RUN_DIR = PATHS.training / "<run_id>"` and choose the target epoch. Training and resume copy the history into `results/faster_rcnn/training/<run_id>/`.
+- **YOLO26.** Install [the YOLO environment](../configs/requirements-yolo26.txt). The included validation winner loads by default. Use `CHECKPOINT` for a named alternative and clear it before forcing a new [four-trial search](../configs/yolo26-search.json). New searches start from COCO-pretrained `yolo26n.pt`. The first run may download it under `runs/yolo26/pretrained/`. Leave `INSTALL_DEPENDENCIES` and `DOWNLOAD_EXPORT` false for reproduction. An optional SDK export requires `roboflow==1.7.5` and an API key. Keep `RUN_FINAL_TEST` false until model selection is final.
+- **Faster R-CNN.** Use [the dedicated environment](../configs/requirements-faster-rcnn.txt). Training on Apple MPS starts from COCO weights and maps foreground to label 1. `last.pt` contains model, optimiser, history and random states. `best.pt` stores the validation winner. Without MPS the notebook loads saved weights on CPU or reports that training needs MPS. Optional smoke-test CSVs go under `runs/faster_rcnn/smoke/`.
+- **SSD300.** Install [the SSD environment](../configs/requirements-ssd.txt). The [baseline](../configs/ssd-search.json) uses VGG16, batch size 16, SGD and standard default boxes. Early stopping follows 20 epochs without higher validation AP50–95. `last.pt` includes optimiser, scheduler, history and random states. The [training history](../results/ssd/training/baseline_20261222T133048599739Z/history.csv) and [size breakdown](../results/ssd/training/baseline_20261222T133048599739Z/validation_by_size.csv) describe validation only. The [three-run comparison](../results/ssd/training/augmentation_20261222T145742164691Z/validation_comparison.csv) covers standard boxes, smaller boxes and colour augmentation. Each experiment loads its own registered weights. The test split stays separate.
 
 ## Evaluation
 

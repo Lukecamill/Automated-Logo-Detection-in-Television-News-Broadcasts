@@ -40,7 +40,7 @@ def release_url(url):
     return url
 
 
-def register(detector, source, url=None):
+def register(detector, source, url=None, *, filename=None):
     """Copy a trusted local file and record its digest. Never replace different bytes."""
     if url:
         release_url(url)
@@ -51,19 +51,30 @@ def register(detector, source, url=None):
         raise ValueError("Empty checkpoint")
     manifest = manifest_path(detector)
     record = read_json(manifest)
-    target = manifest.parent / source.name
+    name = filename or source.name
+    if Path(name).name != name or "/" in name or "\\" in name or Path(name).suffix != source.suffix:
+        raise ValueError("Invalid checkpoint filename")
+    target = manifest.parent / name
     digest = sha256(source)
-    if (source.name in record["files"] and record["files"][source.name] != digest
+    if (name in record["files"] and record["files"][name] != digest
             or target.exists() and sha256(target) != digest):
         raise ValueError("Name already used. Give this checkpoint a unique filename.")
     if not target.exists():
         shutil.copyfile(source, target)
     if sha256(target) != digest:
         raise OSError("Checkpoint copy failed verification")
-    record["files"][source.name] = digest
-    record["selected"] = source.name
+    record["files"][name] = digest
+    record["selected"] = name
+    # New notebook runs carry a portable training identity alongside the weights.
+    for folder in (source.parent, source.parent.parent.parent):
+        if folder.parent.resolve() == detector_paths(detector).training.resolve() and (folder / "config.json").is_file():
+            from .training import signature
+            record.setdefault("training", {})[name] = {
+                "run": folder.name, "signature": signature(read_json(folder / "config.json"))
+            }
+            break
     if url:
-        record.setdefault("downloads", {})[source.name] = url
+        record.setdefault("downloads", {})[name] = url
     temp = manifest.with_suffix(".tmp")
     temp.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     temp.replace(manifest)
