@@ -1,0 +1,3 @@
+Shorter side,Annotated,Detected,Missed,Recall (%)
+< 10 px,189,20,169,10.582010582010582
+≥ 10 px,278,135,143,48.56115107913669

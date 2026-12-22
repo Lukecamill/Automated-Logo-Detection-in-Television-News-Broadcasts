@@ -7,7 +7,7 @@ The News Graphics Dataset allocation contains 1,500 frames, 300 per group member
 Two source files, \texttt{img\_f8ba3fe87085.jpg} and \texttt{img\_acac059bbed1.jpg}, have identical bytes. Both occur at 00:26:30.322 in separate C-Span recordings. The \href{https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/dataset/3}{version 3 export} retains the latter once. It stretches the 1,499 distinct images to $512\times512$ pixels. We map the exported class \texttt{LogoSpotter} to \texttt{Logo} and retain class ID 0.
 
 \subsection{Grouping by source video}
-Neighbouring frames can share objects, camera positions and background graphics. The \repo{data/splits/v3.csv}{grouped manifest} assigns each recording to one partition to limit overlap between training scenes and test footage. The test set contains 20 distinct recordings.
+Near-identical frames in training and evaluation can inflate scores. We grouped frames by \texttt{video\_source} for a 70/20/10 split. The \repo{pipeline/data.py}{audit} checked the \repo{data/splits/v3.csv}{v3 manifest} and labels and confirmed that each of the 182 recordings appears in only one partition.
 
 \begin{table}[H]
 \centering\small
@@ -25,12 +25,14 @@ Total & 182 & 1,499 & 668 & 831 & 465 & 4,107 & 2.74 \\
 \end{tabular*}
 \end{table}
 
+The training split retains 338 empty frames. Their contribution to the loss depends on the detector. Validation guides model selection. Testing measures performance on held-out recordings.
+
 \subsection{Size, location and imbalance}
 Of the 4,107 boxes, 3,329 (81.1\%) occupy less than 1\% of a frame, 676 occupy 1\% to under 5\%, and 102 occupy at least 5\%. The upper half contains 65.3\% of box centres. In the test set, 390 of 467 logos fall in the smallest bin. Aggregate recall will therefore depend heavily on small marks.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.90\linewidth]{size-position.png}
+\includegraphics[width=0.75\linewidth]{size-position.png}
 \caption{Box area groups and logo centres across the grouped export. The origin is at the top left. Darker cells contain more centres. Group 9 EDA, v3.}\label{fig:locations}
 \end{figure}
 

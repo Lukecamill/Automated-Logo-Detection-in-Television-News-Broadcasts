@@ -22,6 +22,13 @@ class DetectorPaths:
 
     @property
     def training(self):
+        # A local override keeps large training states off a space-limited synced volume.
+        override = self.runs / "training-root.local.txt"
+        if override.is_file():
+            folder = Path(override.read_text(encoding="utf-8").strip()).expanduser()
+            if not folder.is_absolute():
+                raise ValueError(f"Expected an absolute or home-relative directory in {override}")
+            return folder
         return self.runs / "train"
 
     def export_training_tables(self, run, *tables):

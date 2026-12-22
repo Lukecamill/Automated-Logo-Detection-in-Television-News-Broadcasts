@@ -81,6 +81,14 @@ AI helped me understand the concepts, develop the code, and interpret the output
 
 Codex added shared paths for all five detectors, ran the EDA notebook on the grouped export and repeated YOLO26n inference on 150 test frames. The regenerated CPU metrics matched the [recorded values](../results/yolo26/shared_cpu.csv). The session also used Codex to draft shared LaTeX sections and assemble the named Markdown contributions. It did not train the remaining detectors or supply personal reflections.
 
+**SSD follow-up on 22 December 2026**
+
+> if no weights train
+>
+> if has weight load those weights
+
+Codex assisted with the SSD training cells, validation and checkpoint selection. Following the local baseline run, Codex rechecked epoch 14 on the validation split and drafted the size analysis. It also updated automatic loading and resuming in the three implemented notebooks. Temporary fixtures were used to check Faster R-CNN recovery because Apple MPS was unavailable. The SSD test set was left untouched.
+
 - **Tool, date and purpose** — [Complete]
 - **Prompt and response evidence** — [Add the exchange or screenshot]
 - **What changed and how I checked it** — [Complete in your own words]

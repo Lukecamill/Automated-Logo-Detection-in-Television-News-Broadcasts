@@ -1,4 +1,32 @@
 {
-  "selected": null,
-  "files": {}
+  "selected": "augmentation.pt",
+  "files": {
+    "baseline.pt": "e401d4a4dde6d0db0ec6f80522393bb2bdd20954eabd64568bd318ee21f2aa78",
+    "small_boxes.pt": "c36950d81d2785a5613c9a5d4ea26c1935ae2cd509733ad436a8f01905c464b5",
+    "augmentation.pt": "39c57a24c8a8fdd6d70344aefb53e031be229278a7615181fa3fcc4040ce2271",
+    "lower_lr.pt": "bd89a44f15d86d6abe2420445c1cdf9a5d9bd9b5a9d5d4ec3ed57f7f63e93266",
+    "high_resolution.pt": "79cf894cf62e81d23dca4f5e35ddc6bd88b57e5a3f34dca09a0fbfd9766a3e35"
+  },
+  "training": {
+    "baseline.pt": {
+      "run": "baseline_20261222T133048599739Z",
+      "signature": "b2b5a295644a69dffa95febee8bbaea52cbc96ee516c8ea50f0e1c08c60f292a"
+    },
+    "small_boxes.pt": {
+      "run": "small_boxes_20261222T142057298262Z",
+      "signature": "34ce36cc1939ebe9d03d0d9ca92215a1394639e5a290ecbe46765405a2ea68bc"
+    },
+    "augmentation.pt": {
+      "run": "augmentation_20261222T145742164691Z",
+      "signature": "676e3b44bad6321aedc68469b4ebc15df2a40b85fb323d0899ef2d4299346984"
+    },
+    "lower_lr.pt": {
+      "run": "lower_lr_20261222T160044913617Z",
+      "signature": "f76d2dd869466ba0baf74d1cf63786b874715ed97add06e40a423ccdbddc3381"
+    },
+    "high_resolution.pt": {
+      "run": "high_resolution_20261222T162405900565Z",
+      "signature": "51de163a20052d7c2151cc870bcb6d20ae5320668bd61378096ad4c8db5a1f59"
+    }
+  }
 }

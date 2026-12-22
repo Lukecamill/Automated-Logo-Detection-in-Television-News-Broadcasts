@@ -6,7 +6,7 @@ This project locates physical logos on products, signs, clothing, vehicles and o
 
 [Public annotated Roboflow dataset · v3](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/dataset/3) · [Browse images and annotations](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/browse) · [Pipeline guide](documentation/pipeline.md)
 
-The repository includes 1,500 original News Graphics Dataset (NGD) frames with metadata, one grouped export of 1,499 distinct frames and four trained YOLO26n checkpoints. The [duplicate record](documentation/pipeline.md#data) accounts for the difference. A fresh clone can run data checks and evaluate the saved detector without a Roboflow key.
+The repository includes 1,500 original News Graphics Dataset (NGD) frames with metadata, one grouped export of 1,499 distinct frames and checkpoints for four YOLO26n experiments and five SSD experiments. The [duplicate record](documentation/pipeline.md#data) accounts for the difference. A fresh clone can run data checks and evaluate the saved detector without a Roboflow key.
 
 ## Quick start
 
@@ -30,13 +30,16 @@ python -m pip install -r configs/requirements-yolo26.txt
 python -m pipeline run
 ```
 
-This checks the frozen export, verifies the validation winner, runs CPU inference on the 150 held-out frames and writes predictions, per-frame analytics, detections and scores to [`results/yolo26/evaluation/`](results/yolo26/evaluation/). Repeating the command replaces that export. The [CPU](results/yolo26/shared_cpu.csv) and [GPU](results/yolo26/shared_gpu.csv) reference scores stay separate. Use `python -m pipeline run --device 0` for the first CUDA GPU with a compatible PyTorch build. Neither command starts training. For a single image or video, set `SOURCE` in [Luke's notebook](notebooks/2_YOLO26_LukeCamilleri.ipynb) and keep `WORKFLOW = "saved"`.
+This checks the frozen export, verifies the validation winner, runs CPU inference on the 150 held-out frames and writes predictions, per-frame analytics, detections and scores to [`results/yolo26/evaluation/`](results/yolo26/evaluation/). Repeating the command replaces that export. The [CPU](results/yolo26/shared_cpu.csv) and [GPU](results/yolo26/shared_gpu.csv) reference scores stay separate. Use `python -m pipeline run --device 0` for the first CUDA GPU with a compatible PyTorch build. Neither command starts training. For a single image or video, set `SOURCE` in [Luke's notebook](notebooks/2_YOLO26_LukeCamilleri.ipynb) and leave `FORCE_RETRAIN = False`.
 
 ### Notebook environments
 
 - [Shared tools](requirements.txt) include JupyterLab, IPython, NumPy, pandas, Matplotlib, Pillow, PyYAML and pycocotools. Install with `python -m pip install -r requirements.txt` for EDA only.
 - [YOLO26](configs/requirements-yolo26.txt) adds PyTorch, TorchVision, Ultralytics and faster-coco-eval. [Faster R-CNN](configs/requirements-faster-rcnn.txt) uses a separate environment with TorchMetrics and a different PyTorch pair. The Faster R-CNN training environment uses Apple MPS.
-- Launch `jupyter lab` from the root and select the intended environment. Run all cells in [the EDA notebook](notebooks/1_EDA.ipynb) to regenerate [the v3 tables and figures](results/eda/). Training remains opt-in.
+- [SSD300](configs/requirements-ssd.txt) uses PyTorch and TorchVision. Run `python -m pip install -r configs/requirements-ssd.txt` and open [Jake’s notebook](notebooks/2_SSD_JakeDesira.ipynb) to load all five SSD checkpoints and reproduce their validation comparison. Section 6 evaluates the registered winner. Run `python -m pipeline score ssd` to re-score the [saved test predictions](results/ssd/evaluation/) without running the notebook.
+- Launch `jupyter lab` from the root and select the intended environment. Run all cells in [the EDA notebook](notebooks/1_EDA.ipynb) to regenerate [the v3 tables and figures](results/eda/).
+
+**Before using Run All**, check the [training workflow](documentation/pipeline.md#experiments). With `FORCE_RETRAIN = False`, SSD and YOLO26 load matching weights, resume interrupted runs or start training if neither exists. Faster R-CNN evaluates registered v3 weights by default. Its training and resume flags require Apple MPS. The CLI never starts training.
 
 ## Notebooks
 
@@ -54,7 +57,7 @@ This checks the frozen export, verifies the validation winner, runs CPU inferenc
 
 | Location | Contents |
 | --- | --- |
-| [configs/](configs/) | Dataset identity, shared thresholds, detector settings, YOLO experiments and dependencies |
+| [configs/](configs/) | Dataset identity, shared thresholds, detector settings, YOLO and SSD experiments and dependencies |
 | [data/ngd_group9/](data/ngd_group9/) | Original group frames and `frame_metadata.csv` |
 | [data/v3/](data/v3/) and [data/splits/](data/splits/) | One grouped, annotated export and the source-video manifest |
 | [notebooks/](notebooks/) | EDA, five detector notebooks and comparison |
@@ -62,7 +65,6 @@ This checks the frozen export, verifies the validation winner, runs CPU inferenc
 | [weights/](weights/) | One folder and checksum manifest per detector |
 | [results/](results/) | [EDA](results/eda/), one folder per detector for training summaries and evaluation exports, and [comparison](results/comparison/) |
 | `runs/` | Ignored local experiments, downloads, resumable checkpoints and prediction previews |
-| [archive/](archive/) | Historical pre-reannotation results, excluded from comparison |
 | [documentation/reports/](documentation/reports/) and [documentation/latex/](documentation/latex/) | Individual Markdown contributions and [LaTeX build instructions](documentation/pipeline.md#technical-report) |
 | [documentation/](documentation/) | [Project specification](documentation/ARI3129-project-brief.pdf), [technical report (PDF)](documentation/latex/technical-report.pdf), [AI journal](documentation/ai-journal.md) and [pipeline guide](documentation/pipeline.md) |
 

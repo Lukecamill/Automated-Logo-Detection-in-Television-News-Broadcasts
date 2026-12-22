@@ -88,18 +88,22 @@ def iou(a, b):
     return overlap / (area_a + area_b - overlap)
 
 
-def match(predictions, truth):
+def unmatched_targets(predictions, truth):
     """Greedy, descending confidence. Each target can be matched once."""
     unused = list(truth)
-    tp = 0
     for box in sorted(predictions, key=lambda p: p[4], reverse=True):
         if not unused:
             break
         best = max(range(len(unused)), key=lambda i: iou(box, unused[i]))
         if iou(box, unused[best]) >= EVAL["matching_iou"]:
             unused.pop(best)
-            tp += 1
-    return tp, len(predictions)-tp, len(unused)
+    return unused
+
+
+def match(predictions, truth):
+    missed = unmatched_targets(predictions, truth)
+    tp = len(truth) - len(missed)
+    return tp, len(predictions)-tp, len(missed)
 
 
 def coco_ap(truth, frames):

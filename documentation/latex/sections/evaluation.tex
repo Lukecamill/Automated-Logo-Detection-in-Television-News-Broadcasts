@@ -1,3 +1,4 @@
+\clearpage
 \section{Evaluation and Comparison of the Object Detectors}
 \subsection{Common scoring protocol}
 \byline{Nathan Vella}
@@ -12,7 +13,6 @@ For counts, detections at confidence 0.25 or above are processed in descending s
 \]
 \input{../../runs/latex/protocol}
 
-\clearpage
 \subsection{Reproducing the YOLO26n test results}
 \byline{Jake Desira}
 The \repo{results/yolo26/shared_cpu.csv}{CPU} and \repo{results/yolo26/shared_gpu.csv}{RTX 3090} runs use the same checkpoint and 150 test frames. Table~\ref{tab:check} uses the common evaluator for both devices. Table~\ref{tab:val} reports validation scores separately.
@@ -38,3 +38,4 @@ The \repo{results/yolo26/evaluation/frame_analytics.csv}{CPU frame records} show
 The \repo{results/yolo26/evaluation/detections.csv}{detection export} records one match in \texttt{img\_1005113c4731.jpg}. Its upper left corner was $(265.7,266.9)$ pixels and its width and height were $9.4$ and $19.2$ pixels at confidence 0.253. In the empty frame \texttt{img\_0cb2546d6370.jpg}, a box of size $16.6\times24.4$ at $(181.1,469.0)$ scored 0.666. A higher threshold that removes this false alarm also removes the correct detection.
 \input{../../runs/latex/analytics}
 \input{../../runs/latex/comparison}
+\clearpage

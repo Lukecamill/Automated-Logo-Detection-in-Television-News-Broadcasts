@@ -40,6 +40,9 @@
   "ssd": {
     "owner": "Jake Desira",
     "architecture": "SSD",
-    "notebook": "2_SSD_JakeDesira.ipynb"
+    "notebook": "2_SSD_JakeDesira.ipynb",
+    "model": "ssd300_vgg16",
+    "image_size": 300,
+    "experiments": "configs/ssd-search.json"
   }
 }

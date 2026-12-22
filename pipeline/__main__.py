@@ -18,6 +18,7 @@ def main():
     add = commands.add_parser("register", help="Register a validation-selected local checkpoint")
     add.add_argument("detector", choices=MODELS)
     add.add_argument("source", type=Path)
+    add.add_argument("--filename", help="Unique published filename for the selected checkpoint")
     add.add_argument("--url", help="Optional public release URL for the same file")
     download = commands.add_parser("fetch", help="Fetch and verify published weights")
     download.add_argument("detector", choices=MODELS)
@@ -31,7 +32,7 @@ def main():
         status()
         return
     if args.command == "register":
-        print(register(args.detector, args.source, args.url))
+        print(register(args.detector, args.source, args.url, filename=args.filename))
         return
     if args.command == "fetch":
         print(fetch(args.detector))
