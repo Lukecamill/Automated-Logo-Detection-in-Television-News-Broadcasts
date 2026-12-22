@@ -6,7 +6,7 @@ This project locates physical logos on products, signs, clothing, vehicles and o
 
 [Public annotated Roboflow dataset · v3](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/dataset/3) · [Browse images and annotations](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/browse) · [Pipeline guide](documentation/pipeline.md)
 
-The repository includes 1,500 original News Graphics Dataset (NGD) frames with metadata, one grouped export of 1,499 distinct frames and checkpoints for four YOLO26n experiments and three SSD300 experiments. The [duplicate record](documentation/pipeline.md#data) accounts for the difference. A fresh clone can run data checks and evaluate the saved detector without a Roboflow key.
+The repository includes 1,500 original News Graphics Dataset (NGD) frames with metadata, one grouped export of 1,499 distinct frames and checkpoints for four YOLO26n experiments and five SSD experiments. The [duplicate record](documentation/pipeline.md#data) accounts for the difference. A fresh clone can run data checks and evaluate the saved detector without a Roboflow key.
 
 ## Quick start
 
@@ -36,7 +36,7 @@ This checks the frozen export, verifies the validation winner, runs CPU inferenc
 
 - [Shared tools](requirements.txt) include JupyterLab, IPython, NumPy, pandas, Matplotlib, Pillow, PyYAML and pycocotools. Install with `python -m pip install -r requirements.txt` for EDA only.
 - [YOLO26](configs/requirements-yolo26.txt) adds PyTorch, TorchVision, Ultralytics and faster-coco-eval. [Faster R-CNN](configs/requirements-faster-rcnn.txt) uses a separate environment with TorchMetrics and a different PyTorch pair. The Faster R-CNN training environment uses Apple MPS.
-- [SSD300](configs/requirements-ssd.txt) uses PyTorch and TorchVision. Run `python -m pip install -r configs/requirements-ssd.txt` and open [Jake’s notebook](notebooks/2_SSD_JakeDesira.ipynb) to load all three SSD checkpoints and reproduce their validation comparison.
+- [SSD300](configs/requirements-ssd.txt) uses PyTorch and TorchVision. Run `python -m pip install -r configs/requirements-ssd.txt` and open [Jake’s notebook](notebooks/2_SSD_JakeDesira.ipynb) to load all five SSD checkpoints and reproduce their validation comparison.
 - Launch `jupyter lab` from the root and select the intended environment. Set `RUN_EDA = True` in [the EDA notebook](notebooks/1_EDA.ipynb) to regenerate [the v3 tables and figures](results/eda/).
 
 **Before using Run All**, check the [automatic training workflow](documentation/pipeline.md#experiments). SSD, YOLO26 and Faster R-CNN load matching completed weights, resume interrupted runs or train if neither exists. Leave `FORCE_RETRAIN = False` for normal use. Faster R-CNN requires Apple MPS to train and currently has no published v3 checkpoint. The CLI never starts training.
@@ -65,7 +65,6 @@ This checks the frozen export, verifies the validation winner, runs CPU inferenc
 | [weights/](weights/) | One folder and checksum manifest per detector |
 | [results/](results/) | [EDA](results/eda/), one folder per detector for training summaries and evaluation exports, and [comparison](results/comparison/) |
 | `runs/` | Ignored local experiments, downloads, resumable checkpoints and prediction previews |
-| [archive/](archive/) | Historical pre-reannotation results, excluded from comparison |
 | [documentation/reports/](documentation/reports/) and [documentation/latex/](documentation/latex/) | Individual Markdown contributions and [LaTeX build instructions](documentation/pipeline.md#technical-report) |
 | [documentation/](documentation/) | [Project specification](documentation/ARI3129-project-brief.pdf), [technical report (PDF)](documentation/latex/technical-report.pdf), [AI journal](documentation/ai-journal.md) and [pipeline guide](documentation/pipeline.md) |
 

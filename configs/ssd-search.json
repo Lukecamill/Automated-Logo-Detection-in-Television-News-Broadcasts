@@ -34,5 +34,37 @@
       "contrast": 0.2,
       "saturation": 0.15
     }
+  },
+  "lower_lr": {
+    "batch_size": 16,
+    "epochs": 100,
+    "patience": 20,
+    "lr": 0.0005,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "lr_patience": 5,
+    "lr_factor": 0.5,
+    "color_jitter": {
+      "brightness": 0.2,
+      "contrast": 0.2,
+      "saturation": 0.15
+    }
+  },
+  "high_resolution": {
+    "batch_size": 16,
+    "epochs": 100,
+    "patience": 20,
+    "lr": 0.001,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "lr_patience": 5,
+    "lr_factor": 0.5,
+    "color_jitter": {
+      "brightness": 0.2,
+      "contrast": 0.2,
+      "saturation": 0.15
+    },
+    "input_size": 512,
+    "grid": "feature_maps"
   }
 }

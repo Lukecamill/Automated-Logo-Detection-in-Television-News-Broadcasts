@@ -54,6 +54,21 @@ class NotebookPathTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             detector_paths("../other")
 
+    def test_local_checkpoint_root_keeps_results_in_the_repository(self):
+        with tempfile.TemporaryDirectory() as temp, patch("pipeline.paths.ROOT", Path(temp)):
+            paths = detector_paths("ssd")
+            self.assertEqual(paths.training, paths.runs / "train")
+            paths.runs.mkdir(parents=True)
+            override = paths.runs / "training-root.local.txt"
+            alternate = Path(temp) / "local-storage"
+            override.write_text(str(alternate), encoding="utf-8")
+            self.assertEqual(paths.training, alternate)
+            self.assertEqual(paths.results, Path(temp) / "results" / "ssd")
+            self.assertEqual(paths.weights, Path(temp) / "weights" / "ssd")
+            override.write_text("relative-path", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                _ = paths.training
+
     def test_training_summaries_exclude_machine_paths_and_checkpoints(self):
         with tempfile.TemporaryDirectory() as temp, patch("pipeline.paths.ROOT", Path(temp)):
             paths = detector_paths("yolo26")

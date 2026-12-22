@@ -61,6 +61,8 @@ wandb/
 !/weights/ssd/baseline.pt
 !/weights/ssd/small_boxes.pt
 !/weights/ssd/augmentation.pt
+!/weights/ssd/lower_lr.pt
+!/weights/ssd/high_resolution.pt
 !/weights/yolo26/baseline_no_aug.pt
 !/weights/yolo26/baseline_aug.pt
 !/weights/yolo26/tuned_lower_lr.pt
