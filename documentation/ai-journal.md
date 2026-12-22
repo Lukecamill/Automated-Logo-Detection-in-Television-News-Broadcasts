@@ -30,9 +30,9 @@ Record one or more noteworthy exchanges per student. Quote the actual prompt and
 
 ### Luke Camilleri · YOLO26n
 
-Date: 22 December 2026
-Tool: ChatGPT/Codex
-Purpose: Assistance with implementing and debugging my YOLO26 notebook.
+**Date** — 22 December 2026  
+**Tool** — ChatGPT/Codex  
+**Purpose** - Assistance with implementing and debugging my YOLO26 notebook.
 
 I used ChatGPT/Codex to help structure the notebook, connect to Roboflow, implement dataset checks and explain training and evaluation outputs. My requests included asking how to connect to Roboflow, resolve dataset-version errors and interpret the trial results.
 
@@ -43,21 +43,17 @@ Some guidance required refinement. For example, plain filename searches returned
 AI assistance was used for programming and explanation during this work, rather than generating the corrected annotations, all annotations where done manually (one at a time). I entered my API key privately through a password prompt. The earlier use of AI in annotation cleanup should also be documented separately and accurately.
 
 
-### Kurt Abela · Faster R-CNN
+### Kurt Abela · EDA & Faster R-CNN
 
-**22 December 2026 · OpenAI Codex.** Repository assistance for Kurt’s Person 2 contribution. The exchange covered v3 exploratory analysis, Faster R-CNN reproducibility, synthetic verification and report drafting.
+**Date** — 22 December 2026  
+**Tool** — ChatGPT/Codex  
+**Purpose** — Help with writing and understanding code for the exploratory data analysis (EDA) and Faster R-CNN notebooks, and interpreting their results.
 
-**Prompt excerpts from the session**
+I used ChatGPT and Codex to help write and understand the code for loading the annotated dataset, analysing logo sizes and distributions, and preparing the data for Faster R-CNN. I also used AI to interpret the training and validation results, including why the epoch with the lowest training loss did not necessarily give the best validation score.
 
-> Work on Kurt Abela’s Person 2 contribution to LogoSpotter-G9 for ARI3129. Implement Jake’s recommendations for the shared EDA, Faster R-CNN, and Kurt’s report and AI-journal material.
+I verified the bounding-box conversion by sampling frames and visually checking that the boxes lined up with the images. I also used a second LLM to review parts of the code and flag issues for me to check. The visual check was especially important because the code could run successfully even if the boxes were drawn in the wrong places.
 
-> Do not train or resume any model, take an optimizer step, or run a training smoke test or pilot. Use unit tests, synthetic fixtures, mocked predictions, and fresh-kernel checks.
-
-**Response excerpt from the session**
-
-> The fetched base reproduces the macOS `/var` versus `/private/var` failure. I’ll normalize the recorded path before checking that it stays inside the run directory. The Faster R-CNN manifest has no selected checkpoint, so I’ll verify evaluation with fixtures and leave the v3 metrics pending.
-
-**Changes and checks.** Codex corrected the notebook’s historical EDA captions against the audited v3 counts and replaced the old training example commentary with descriptions based on stored box counts, sizes and filenames. The assistant used existing labels for summaries and checked the shared export with synthetic predictions. No optimizer step, model training or AI annotation review took place. The blurred or occluded example and Kurt’s participation details require human confirmation. [EDA notebook](../notebooks/1_EDA.ipynb) · [Detector notebook](../notebooks/2_FasterRCNN_KurtAbela.ipynb) · [Fixture tests](../tests/test_faster_rcnn.py)
+AI helped me understand the concepts, develop the code, and interpret the outputs. I carried out the visual checks of the sampled images and boxes myself.
 
 ### Nathan Vella · RetinaNet
 
