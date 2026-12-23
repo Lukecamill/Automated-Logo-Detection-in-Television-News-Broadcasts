@@ -55,6 +55,21 @@ I verified the bounding-box conversion by sampling frames and visually checking 
 
 AI helped me understand the concepts, develop the code, and interpret the outputs. I carried out the visual checks of the sampled images and boxes myself.
 
+
+**Follow-up on 23 December 2026 · OpenAI Codex**
+
+Prompt excerpts
+
+> Finish my Faster R-CNN contribution to ARI3129 LogoSpotter-G9. I’m Kurt Abela. Jake Desira ran the latest training and published the validation-selected checkpoint. My remaining work is to evaluate that model on the held-out test set, explain the results, and update my notebook and report.
+>
+> Preserve the shared splits, evaluator settings and checkpoint. Keep the test set for final evaluation. Do not retrain or tune thresholds on it.
+
+The full request also specified the branch and checkpoint, export checks, error analysis, annotation and training attribution, the report build and a local commit for review.
+
+Codex verified the manifest checksum for Jake's published file and matched the saved epoch to the 13-epoch validation history. It ran the shared evaluation-only path on CPU for all 150 held-out frames. It checked the filename coverage and agreed counts across the four exports, used the shared one-to-one matcher to calculate recall by size and inspected selected frames. It reviewed the comparable YOLO26n and SSD exports, updated the notebooks and report, and drafted this record. The assistant used existing annotation files and did not add boxes, retrain or adjust thresholds. [Notebook](../notebooks/2_FasterRCNN_KurtAbela.ipynb) · [Test export](../results/faster_rcnn/evaluation/) · [Report draft](reports/Kurt_Abela.md)
+
+[Kurt to record which checks he personally repeated or reviewed and how he used the response. Add his own reflection in Section 6.]
+
 ### Nathan Vella · RetinaNet
 
 - **Tool, date and purpose** — [Complete]
@@ -117,7 +132,7 @@ Inspection of predictions revealed incorrect detections and missed logos. The tr
 
 ### Kurt Abela
 
-[Kurt to write or confirm in his own words. Reflect on checking the refreshed EDA against the frozen manifest, what the synthetic export established, and which claims still require human review or real test results.]
+[Kurt to write his own reflection on the EDA and held-out evaluation, including what he checked personally and how he used the assistant's analysis.]
 
 ### Nathan Vella
 

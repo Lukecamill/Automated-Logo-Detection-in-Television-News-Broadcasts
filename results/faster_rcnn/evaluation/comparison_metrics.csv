@@ -1,0 +1,2 @@
+detector,device,framework,frames,AP50,AP50_95,TP,FP,FN,precision,recall,F1,evaluator,manifest_sha256,weights_sha256,dataset_fingerprint,candidate_confidence,nms_iou,max_detections,coco_max_detections,confidence,matching_iou
+faster_rcnn,cpu,"torchvision 0.29.2, torch 2.15.0",150,0.2781445552393681,0.14543194602357837,218,735,249,0.22875131164742918,0.4668094218415418,0.30704225352112674,pycocotools 2.0.11,b2e2bc953da94a4821bf2e1f6f83e906efe5d30194353b9f7767139a2147f056,4a3a64d93b166ec6287018b485cfbd2fb255dd1c50a1d569649c1de5a96728a9,1e5f00b91f2b,0.001,0.7,300,100,0.25,0.5

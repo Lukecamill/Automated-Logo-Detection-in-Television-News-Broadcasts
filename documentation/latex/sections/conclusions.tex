@@ -2,4 +2,4 @@
 
 The selected YOLO26n model recovered 172 of the 467 annotated test instances on CPU. Missed logos and alerts on empty frames both limit its use for estimating exposure. A breakdown of recall by area and a review of false alarms by broadcaster would help distinguish localisation errors from confusion with television graphics.
 
-A five-way comparison requires four more test exports. All four YOLO26n configurations have been evaluated on test. Further tuning based on these results would require a new holdout for independent assessment.
+The published Faster R-CNN baseline recovered 218 of 467 test instances, with 735 false positives at the common operating point. It recovered more logos than either of the available YOLO26n and SSD exports, while both had higher precision and F1. The five-way comparison still needs the RetinaNet and RF-DETR test exports. All four YOLO26n configurations have been evaluated on test. Further tuning based on these results would require a new holdout for independent assessment.

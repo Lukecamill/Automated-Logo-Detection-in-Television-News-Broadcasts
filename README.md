@@ -39,7 +39,7 @@ This checks the frozen export, verifies the validation winner, runs CPU inferenc
 - [SSD300](configs/requirements-ssd.txt) uses PyTorch and TorchVision. Run `python -m pip install -r configs/requirements-ssd.txt` and open [Jake’s notebook](notebooks/2_SSD_JakeDesira.ipynb) to load all five SSD checkpoints and reproduce their validation comparison. Section 6 evaluates the registered winner. Run `python -m pipeline score ssd` to re-score the [saved test predictions](results/ssd/evaluation/) without running the notebook.
 - Launch `jupyter lab` from the root and select the intended environment. Run all cells in [the EDA notebook](notebooks/1_EDA.ipynb) to regenerate [the v3 tables and figures](results/eda/).
 
-**Before using Run All**, check the [training workflow](documentation/pipeline.md#experiments). With `FORCE_RETRAIN = False`, SSD, YOLO26 and Faster R-CNN load matching weights, resume interrupted runs or start training if neither exists. Faster R-CNN training requires CUDA or Apple MPS. Each completed run automatically registers its validation winner in `weights/faster_rcnn/`. Final testing is separate. The CLI never starts training.
+**Before using Run All**, check the [training workflow](documentation/pipeline.md#experiments). With `FORCE_RETRAIN = False`, SSD and YOLO26 load matching weights, resume interrupted runs or start training if neither exists. Faster R-CNN defaults to reviewing the published run and test export. Its optional training workflow requires `RUN_TRAINING = True` and CUDA or Apple MPS. Each completed Faster R-CNN run automatically registers its validation winner in `weights/faster_rcnn/`. Final testing is separate. The CLI never starts training.
 
 ## Notebooks
 
