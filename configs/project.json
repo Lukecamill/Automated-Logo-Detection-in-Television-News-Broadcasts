@@ -30,6 +30,7 @@
     "split_seed": 59
   },
   "seed": 42,
+  "test_device": "cpu",
   "evaluation": {
     "candidate_confidence": 0.001,
     "nms_iou": 0.7,

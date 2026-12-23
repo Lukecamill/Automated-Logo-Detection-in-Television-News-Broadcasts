@@ -134,7 +134,7 @@ def infer_frames(model, rows, device):
     return frames
 
 
-def evaluate_saved(device="cpu"):
+def evaluate_saved(device=PROJECT["test_device"]):
     try:
         path = checkpoint(DETECTOR)
         saved = read_checkpoint(path)

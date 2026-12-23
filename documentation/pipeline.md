@@ -84,6 +84,10 @@ When training is enabled (`RUN_TRAINING = True` for Faster R-CNN) and `FORCE_RET
 
 ## Evaluation
 
+Use the shared `test_device` setting in [project.json](../configs/project.json) for final inference. It defaults to CPU so all contributors can repeat the comparison on their own machines. Training and validation can use CUDA or MPS where supported. Load the validation winner and move both the model and inputs to the test device. Record the actual inference device with the predictions. The comparison command checks it before combining scores.
+
+The [SSD GPU scores](../results/ssd/shared_gpu.csv) and [YOLO26 GPU scores](../results/yolo26/shared_gpu.csv) are supplementary. If you replace an export with a GPU run, repeat inference on CPU before comparing. Rescoring alone reuses the saved predictions.
+
 The [scoring module](../pipeline/evaluation.py) accepts a mapping with exactly one entry per test filename. Each entry is a list of final logo boxes `[x1, y1, x2, y2, confidence]` in exported image pixels. An image with no detections has an empty list. Preserve the manifest filename including its extension. Map the model's logo class to 0 and discard other classes before exporting. Use the shared [candidate settings](../configs/project.json) during prediction, including the 0.001 score floor, IoU 0.70 for backends that support suppression and a maximum of 300 boxes per frame.
 
 After loading the selected checkpoint and inferring on the test rows, write a common export using the actual detector key, device and library version. For example, a TorchVision detector with a dictionary named `frames` can use the following call.

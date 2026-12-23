@@ -13,29 +13,30 @@ For counts, detections at confidence 0.25 or above are processed in descending s
 \]
 \input{../../runs/latex/protocol}
 
-\subsection{Reproducing the YOLO26n test results}
-\byline{Jake Desira}
-The \repo{results/yolo26/shared_cpu.csv}{CPU} and \repo{results/yolo26/shared_gpu.csv}{RTX 3090} runs use the same checkpoint and 150 test frames. Table~\ref{tab:check} uses the common evaluator for both devices. Table~\ref{tab:val} reports validation scores separately.
+\subsection{Test results on CPU}
+We used CPU inference for the final comparison so that each contributor could repeat it without a dedicated GPU. \repo{results/yolo26/evaluation/comparison_metrics.csv}{YOLO26n}, \repo{results/faster_rcnn/evaluation/comparison_metrics.csv}{Faster R-CNN} and \repo{results/ssd/evaluation/comparison_metrics.csv}{SSD300} used their validation-selected checkpoints on the same 150 frames. GPU runs provide a supplementary check because small changes in confidence near 0.25 can change the counts.
 
 \begin{table}[H]
 \centering\small
 \caption{Test scores in percent and instance counts at the fixed operating point.}\label{tab:check}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
 \toprule
-Device & AP$_{50}$ & AP$_{50:95}$ & Precision & Recall & F$_1$ & TP & FP & FN \\
+Model & AP$_{50}$ & AP$_{50:95}$ & Precision & Recall & F$_1$ & TP & FP & FN \\
 \midrule
-CPU & 34.38 & 19.00 & 44.22 & 36.83 & 40.19 & 172 & 217 & 295 \\
-RTX 3090 & 34.37 & 19.00 & 44.36 & 37.04 & 40.37 & 173 & 217 & 294 \\
+YOLO26n & 34.38 & 19.00 & 44.22 & 36.83 & 40.19 & 172 & 217 & 295 \\
+Faster R-CNN & 27.81 & 14.54 & 22.88 & 46.68 & 30.70 & 218 & 735 & 249 \\
+SSD300 & 24.07 & 11.34 & 36.47 & 33.19 & 34.75 & 155 & 270 & 312 \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-In \texttt{img\_25570614b244.jpg}, a candidate received confidence 0.24989 on CPU and 0.25022 on GPU. Only the GPU score cleared 0.25, adding one true positive. This explains why the devices agree to two decimal places on mean AP while their counts differ.
-
 \subsection{What the frame counts reveal}
-The \repo{results/yolo26/evaluation/frame_analytics.csv}{CPU frame records} show 25 false alarms across 19 of the 44 background frames. Thus 43.2\% of frames with empty labels would have triggered at least one logo alert. Of the 106 frames with logos, 66 had at least one true positive. Thus the model located a logo in 62.3\% of positive frames but recovered just 36.83\% of instances.
+The \repo{results/yolo26/evaluation/frame_analytics.csv}{YOLO26n frame records} show 25 false alarms across 19 of the 44 background frames. Thus 43.2\% of frames with empty labels would have triggered at least one logo alert. Of the 106 frames with logos, 66 had at least one true positive. Thus the model located a logo in 62.3\% of positive frames but recovered just 36.83\% of instances.
 
 The \repo{results/yolo26/evaluation/detections.csv}{detection export} records one match in \texttt{img\_1005113c4731.jpg}. Its upper left corner was $(265.7,266.9)$ pixels and its width and height were $9.4$ and $19.2$ pixels at confidence 0.253. In the empty frame \texttt{img\_0cb2546d6370.jpg}, a box of size $16.6\times24.4$ at $(181.1,469.0)$ scored 0.666. A higher threshold that removes this false alarm also removes the correct detection.
+\begingroup
+\floatplacement{figure}{H}
 \input{../../runs/latex/analytics}
+\par\endgroup
 \input{../../runs/latex/comparison}
 \clearpage

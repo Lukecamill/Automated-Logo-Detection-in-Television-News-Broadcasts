@@ -1,6 +1,7 @@
 \section{Implementation of the Object Detectors}
 
-The notebooks read the same image directories, metadata and source-video assignments. They keep training state separate from selected weights. The pipeline records a SHA-256 digest for each published checkpoint and verifies it before inference. Each test export includes the split digest, model digest, dataset fingerprint, evaluation settings and device. These checks let a second contributor identify a mismatched model or split before aggregating results.
+\subsection{Shared experimental setup}
+All detectors use the same \repo{configs/project.json}{project configuration} and video-level split described in Section~3. The pipeline keeps training state separate from selected weights and verifies each checkpoint before inference. Each test export records the dataset, split, checkpoint, device and scoring settings, with an entry for every frame even when no logo is detected.
 \input{../../runs/latex/reproduction}
 
 \subsection{YOLO26n training and selection}

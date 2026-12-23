@@ -96,29 +96,45 @@ I reviewed the metrics table, inspected the successful and missed detections, an
 
 ### Jake Desira · SSD
 
-**Recorded prompt excerpt from the repository session** (21 December 2026)
+**Annotation review · ChatGPT**
 
-> make the system a proper pipeline, reproducible, organised
+I drew the boxes for my 300 frames manually in Roboflow. When a mark was unclear, we first discussed it as a group. If we could not agree, I sent ChatGPT a screenshot, identified the mark and asked how the tutor’s criteria applied. This is a summary of the exchange. I do not have a verbatim prompt here.
 
-**Response summary for verification.** Codex prepared configuration and checkpoint files, a grouped-data audit, an evaluation command and initial report materials. The scope was narrowed to keep the SSD notebook as an outline and limit changes to existing settings and paths.
+ChatGPT gave reasons for including or excluding the mark. We discussed that reasoning against the rules and used it to help decide whether the mark qualified. I understood the restriction on AI-assisted annotation to mean that I had to do the annotation work myself. The distinction matters because, although I drew the boxes, the discussion involved decisions about specific marks. Sharing screenshots also meant that unrelated details of the broadcast could be visible to the service.
 
-**Follow-up prompt excerpt** (21 December 2026)
+**21 December 2026 · OpenAI Codex · Making notebook runs repeatable**
 
 > make sure the notebook output and input now are mapped in the appropriate paths so that it doesnt break the structure again
 
-Codex added shared paths for all five detectors, ran the EDA notebook on the grouped export and repeated YOLO26n inference on 150 test frames. The regenerated CPU metrics matched the [recorded values](../results/yolo26/shared_cpu.csv). The session also used Codex to draft shared LaTeX sections and assemble the named Markdown contributions. It did not train the remaining detectors or supply personal reflections.
+Codex connected the notebooks to the shared configuration and separated temporary runs, registered weights and saved results. I checked the workflow by repeating YOLO26n inference with the same weights. The [CPU](../results/yolo26/shared_cpu.csv) and [GPU](../results/yolo26/shared_gpu.csv) scores agreed on AP50–95 to two decimal places. One detection crossed the 0.25 confidence threshold on GPU. Recording the device helped explain the difference in counts.
 
-**SSD follow-up on 22 December 2026**
+**22 December 2026 · OpenAI Codex · Testing default boxes**
+
+Codex suggested, “I would particularly like to explore customised default boxes because that gives your implementation an experimental justification directly informed by the EDA.”
+
+> im not sure what you mean here as i dont know what eda notebook does. also dont know what you mean customised default boxes.
+
+Codex explained that SSD begins with boxes of several shapes and sizes at each feature-map location. It suggested checking their overlap with small logos before changing them. The [SSD notebook](../notebooks/2_SSD_JakeDesira.ipynb) showed that 1,172 training logos had a side below ten pixels at SSD300 resolution. Smaller boxes improved the initial overlap, but validation showed only five extra small matches and 51 fewer larger matches. I kept the original boxes for the augmentation experiment.
+
+**22 December 2026 · OpenAI Codex · Reusing trained weights**
 
 > if no weights train
 >
 > if has weight load those weights
 
-Codex assisted with the SSD training cells, validation and checkpoint selection. Following the local baseline run, Codex rechecked epoch 14 on the validation split and drafted the size analysis. It also updated automatic loading and resuming in the three implemented notebooks. Temporary fixtures were used to check Faster R-CNN recovery because Apple MPS was unavailable. The SSD test set was left untouched.
+Codex initially proposed four modes for loading, training, resuming and disabling training. I questioned the extra controls. We simplified the ordinary workflow to load a matching completed experiment, resume an interrupted one or train if neither exists. The notebook loaded the [saved colour augmentation model](../weights/ssd/manifest.json) from epoch 28. Checking which experiment a weight file belongs to was useful because I had five SSD variants.
 
-- **Tool, date and purpose** — [Complete]
-- **Prompt and response evidence** — [Add the exchange or screenshot]
-- **What changed and how I checked it** — [Complete in your own words]
+**22 December 2026 · OpenAI Codex · Running experiments and interpreting results**
+
+> go ahead do this create them in my running notebook and run them please
+
+Codex added and ran the lower-learning-rate and higher-resolution experiments. It also helped write the evaluation cells and analyse missed detections. Its explanation highlighted the low recall for small logos. I checked the [test breakdown](../results/ssd/evaluation/recall_by_size.csv). SSD found 20 of 189 smaller logos and 135 of 278 larger ones. I recorded the ten-pixel definition alongside the figures because the EDA groups logos by area.
+
+**23 December 2026 · OpenAI Codex · Drafting my report and journal**
+
+> whats left is now to populate the report and the ai journal
+
+Codex used the project brief, my notebook, the training histories and the saved test results to draft my SSD section and journal entries. I supplied my account of annotation and my experience of using AI. The first attempt also changed other contributors’ report files. I clarified the scope and those edits were reversed. This was another instance where an assumption about what I wanted created extra work.
 
 ## 5. Improvements, Errors and Contributions
 
@@ -162,7 +178,11 @@ Overall, the project increased my confidence in using generative AI for academic
 
 ### Jake Desira
 
-[Write your own reflection. What did you learn or find surprising? Which use helped most? Where did checking the output take more time than it saved? How has your view of AI in academic work changed?]
+Nothing about the AI itself particularly surprised me. I found it useful when I could ask about one part of SSD and check the explanation in my notebook. Comparing the validation results helped me understand why a closer starting box does not guarantee a better prediction.
+
+I lost time when the assistant misunderstood my instructions or overengineered a simple task. I wanted the notebook to load the right weights if they existed and train if they did not. Working through several proposed modes and explaining the same requirement again took longer than it should have.
+
+For academic work, I found it easier to follow the reasoning when we worked through one section at a time. That gave me a chance to question each decision. I can explain why I kept the standard boxes by pointing to what happened in the experiment, even though changing them sounded sensible at first.
 
 ## 7. References and List of Resources Used
 

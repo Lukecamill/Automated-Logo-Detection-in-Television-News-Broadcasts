@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import MODELS
+from . import MODELS, PROJECT
 from .paths import COMPARISON_CSV, detector_paths
 from .checkpoints import fetch, register, status
 from .data import audit
@@ -23,7 +23,7 @@ def main():
     download = commands.add_parser("fetch", help="Fetch and verify published weights")
     download.add_argument("detector", choices=MODELS)
     run = commands.add_parser("run", help="Audit, run saved YOLO26 on test and score it")
-    run.add_argument("--device", default="cpu")
+    run.add_argument("--device", default=PROJECT["test_device"])
     rescore = commands.add_parser("score", help="Audit and score an existing prediction export")
     rescore.add_argument("detector", choices=MODELS)
     commands.add_parser("compare", help="Re-score all five current exports with one evaluator")
@@ -56,6 +56,9 @@ def main():
         if missing:
             raise ValueError("Missing exports: " + ", ".join(missing))
         rows = [score(k) for k in MODELS]
+        mismatched = [row["detector"] for row in rows if row["device"] != PROJECT["test_device"]]
+        if mismatched:
+            raise ValueError(f"Re-run final inference on {PROJECT['test_device']} for: " + ", ".join(mismatched))
         COMPARISON_CSV.parent.mkdir(parents=True, exist_ok=True)
         write_csv(COMPARISON_CSV, rows, rows[0].keys())
         print(COMPARISON_CSV)
