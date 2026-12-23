@@ -56,6 +56,18 @@ I verified the bounding-box conversion by sampling frames and visually checking 
 AI helped me understand the concepts, develop the code, and interpret the outputs. I carried out the visual checks of the sampled images and boxes myself.
 
 
+**Training performance during earlier v5 development · ChatGPT and Codex**
+
+Original prompt excerpts
+
+> Give me a prompt for CODEX to, without changing the functionality of the code or what it outputs, REVIEW ALL the code up till this point, and make sure it UTILISES my hardware to the maximum, and optimises in a way that the 42minutes 3-epoch training time is reduced.
+
+> Is there any way to optimise my GPU workload? or should I move the training to google Colab CUDA, is it better than my machine.
+
+**Response summary.** On my MacBook Air M3 using MPS, PyTorch 2.15.0 and TorchVision 0.29.2, Codex measured about 0.811 training batches per second. The forward pass, backpropagation and optimiser step took about 1.17 seconds per batch, compared with about 9 ms for image loading and decoding and 4 ms for device transfers. Model computation was the main bottleneck. Three epochs were projected to take 32.4 minutes before validation. Codex kept the original training loop because the alternatives showed no reliable improvement. It optimised validation transfers while preserving the predictions and evaluation metrics. The paired measurements lowered the projected combined training and validation time from about 40.2 to 37.2 minutes. Repeated timings varied enough that the full difference could not confidently be attributed to the change.
+
+I reviewed the timings and completed the four-epoch v5 run on my MacBook. The benchmark helped me decide to ask Jake Desira to run the revised v3 training on his CUDA machine. He ran the training, and I evaluated the validation-selected checkpoint on the held-out test set and analysed the results. [Earlier v5 run record](https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts/blob/d6a7509f66ae75252303fed4f9f11f2abcf428ad/archive/pre-reannotation/README.md#faster-r-cnn-baseline)
+
 **Follow-up on 23 December 2026 · OpenAI Codex**
 
 Prompt excerpts
@@ -132,7 +144,13 @@ Inspection of predictions revealed incorrect detections and missed logos. The tr
 
 ### Kurt Abela
 
-AI saved me time organising the workspace, writing code, and understanding the concepts and results. My own judgement mattered when deciding how to run the experiment. I raised data augmentation as a point to consider when planning training. The reported Faster R-CNN baseline used no added augmentation. Based on how long training took on my Mac, I directed the revised v3 training to Jake’s CUDA machine so it could finish sooner.
+Using generative AI throughout this project helped me better understand Faster R-CNN, hyperparameter tuning, early stopping and data augmentation. It also saved me time when organising the repository, writing code and interpreting experimental results.
+
+I was particularly surprised by how computationally expensive training Faster R-CNN was on my own hardware. After assessing the training times on my MacBook Air M3, I decided that training the revised model on Jake's more capable CUDA hardware would allow us to complete more epochs in less time.
+
+I had to use my own judgement when AI initially recommended proceeding without data augmentation. Following the in-class session and experimentation with our dataset, I recognised that augmentation could be beneficial. The published Faster R-CNN baseline used no added augmentation. This encouraged me to question recommendations and consider their suitability for our specific dataset.
+
+Overall, the project increased my confidence in using generative AI for academic work. I would use it in a similar manner in future projects, while continuing to verify its recommendations against practical results and my own understanding.
 
 ### Nathan Vella
 
