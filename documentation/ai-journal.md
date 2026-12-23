@@ -68,7 +68,7 @@ The full request also specified the branch and checkpoint, export checks, error 
 
 Codex verified the manifest checksum for Jake's published file and matched the saved epoch to the 13-epoch validation history. It ran the shared evaluation-only path on CPU for all 150 held-out frames. It checked the filename coverage and agreed counts across the four exports, used the shared one-to-one matcher to calculate recall by size and inspected selected frames. It reviewed the comparable YOLO26n and SSD exports, updated the notebooks and report, and drafted this record. The assistant used existing annotation files and did not add boxes, retrain or adjust thresholds. [Notebook](../notebooks/2_FasterRCNN_KurtAbela.ipynb) · [Test export](../results/faster_rcnn/evaluation/) · [Report draft](reports/Kurt_Abela.md)
 
-[Kurt to record which checks he personally repeated or reviewed and how he used the response. Add his own reflection in Section 6.]
+I reviewed the metrics table, inspected the successful and missed detections, and compared the reported outputs with the saved predictions. Codex helped me interpret the findings and explain them more clearly.
 
 ### Nathan Vella · RetinaNet
 
@@ -132,7 +132,7 @@ Inspection of predictions revealed incorrect detections and missed logos. The tr
 
 ### Kurt Abela
 
-[Kurt to write his own reflection on the EDA and held-out evaluation, including what he checked personally and how he used the assistant's analysis.]
+AI saved me time organising the workspace, writing code, and understanding the concepts and results. My own judgement mattered when deciding how to run the experiment. I raised data augmentation as a point to consider when planning training. The reported Faster R-CNN baseline used no added augmentation. Based on how long training took on my Mac, I directed the revised v3 training to Jake’s CUDA machine so it could finish sooner.
 
 ### Nathan Vella
 

@@ -8,21 +8,15 @@ Kurt refreshed the v3 EDA and checked sampled box positions against the images. 
 
 The kit details in `img_664446d4efc1_jpg.rf.5b99d9531d2e9556738ad469ac122199.jpg` look blurred at the grouped resolution, and the smallest box is 2.5 × 5.5 pixels. The busiest training frame has 67 annotations, including rows of closely spaced marks on a debate backdrop. Test averages 3.11 boxes per frame against 2.72 in training, with 83.5% small boxes against 80.1% in training. [Training examples](../../results/eda/training-examples.png) · [Split summary](../../results/eda/split_summary.csv)
 
-<!--
-Kurt to confirm before submission and summarise here in his own words. Record completion of the 300-frame allocation, the manual Roboflow annotation and review performed (including intentional null markings), any unresolved frames and participation in the mandatory in-class session. The journal's sampled box-alignment checks document a geometry check. Empty files establish that the export contains zero boxes for those frames and cannot establish who reviewed them or whether they were marked intentionally.
--->
+Kurt Abela completed his allocation of 300 frames through manual annotation in Roboflow. He marked frames with no qualifying logos as null. He also attended and actively participated in the mandatory in-class annotation session.
 
 ## Detector implementation
 
-Kurt developed the Faster R-CNN workflow and ran a four-epoch baseline on earlier v5 annotations. For the frozen v3 release, Jake Desira ran the CUDA training and published `baseline_20261222T213629671419Z.pt`. Kurt's v3 contribution covers the detector workflow, held-out evaluation and analysis. [Earlier training record](https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts/blob/d6a7509f66ae75252303fed4f9f11f2abcf428ad/archive/pre-reannotation/README.md#faster-r-cnn-baseline) · [Checkpoint manifest](../../weights/faster_rcnn/manifest.json)
+Kurt Abela trained the four-epoch Faster R-CNN baseline on the earlier v5 dataset. Jake Desira trained the revised v3 model using CUDA hardware, which shortened training time. Kurt evaluated the validation-selected v3 checkpoint on the held-out test set and analysed its results. [Earlier training record](https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts/blob/d6a7509f66ae75252303fed4f9f11f2abcf428ad/archive/pre-reannotation/README.md#faster-r-cnn-baseline) · [Checkpoint manifest](../../weights/faster_rcnn/manifest.json)
 
 Faster R-CNN proposes regions, classifies them and refines their boxes. Its ResNet-50 FPN supplies features at several scales. The baseline uses TorchVision COCO_V1 weights, three trainable backbone stages and a new Logo/background head. The loader converts grouped 512 × 512 RGB images to tensors in [0, 1], maps shared Logo ID 0 to model foreground label 1 and passes empty targets for empty labels. TorchVision normalises the images internally at a 512-pixel resize limit. Training uses no augmentation. [Detector settings](../../configs/detectors.json) · [Training and evaluation code](../../pipeline/faster_rcnn.py)
 
 The baseline uses seed 42, shuffled batches of two and constant-rate SGD with a learning rate of 0.001, momentum 0.9 and weight decay 0.0005. The 30-epoch limit and patience of seven yielded 13 completed epochs. Epoch 6 had the highest **validation AP50–95 (14.00%)** across the 300 validation frames and scored **28.48% validation AP50**. Training loss fell from 0.1570 at epoch 6 to 0.0968 at epoch 13, while validation AP50–95 stayed below the peak and ended at 12.67%. The later epochs fit the training objective better without improving the selection metric. Estimating the effect of augmentation on recall would require a comparable augmented Faster R-CNN run. [Published training history](../../results/faster_rcnn/training/baseline_20261222T213629671419Z/history.csv) · [CUDA environment](../../configs/requirements-faster-rcnn-cuda.txt)
-
-<!--
-Kurt to confirm with the lecturer whether his archived v5 training and work on the v3 detector satisfy the individual training requirement, given that Jake executed the published v3 run.
--->
 
 ## Test results and analytics
 
