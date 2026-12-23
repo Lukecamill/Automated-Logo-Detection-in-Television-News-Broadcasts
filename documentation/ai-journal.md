@@ -20,7 +20,9 @@ The imbalance between broadcasters and the prevalence of small logos could disto
 
 ## 3. Methodology
 
-The repository session started with the assignment brief, group work allocation and Git history. Codex compared the local notebooks and export with the upstream branch, checked public dataset access, matched source metadata to the grouped manifest, and checked image and checkpoint identities. The session then introduced shared settings and verification commands. Existing YOLO26 weights were used for inference on both CPU and GPU. No new training or automated annotation was performed in this session.
+The repository session started with the assignment brief, group work allocation and Git history. Codex compared the local notebooks and export with the upstream branch, checked public dataset access, matched source metadata to the grouped manifest, and checked image and checkpoint identities. The session then introduced shared settings and verification commands. That initial check used existing YOLO26n weights on CPU and GPU. Later sessions covered training, validation and test evaluation.
+
+On 23 December we adopted CPU inference for the shared comparison so that contributors could repeat it without a dedicated GPU. Codex updated the configuration and reran SSD on the 150 test frames using the saved epoch 28 weights. YOLO26n and Faster R-CNN already had CPU exports. Codex checked the three sets of saved predictions against their published scores. The earlier GPU checks remain useful for explaining small differences near a confidence threshold.
 
 [Describe the rest of the group's sequence of tools. Identify which suggestions were accepted, independently tested, changed or rejected. Include the relevant commits, tests and reviewers.]
 
@@ -129,6 +131,12 @@ Codex initially proposed four modes for loading, training, resuming and disablin
 > go ahead do this create them in my running notebook and run them please
 
 Codex added and ran the lower-learning-rate and higher-resolution experiments. It also helped write the evaluation cells and analyse missed detections. Its explanation highlighted the low recall for small logos. I checked the [test breakdown](../results/ssd/evaluation/recall_by_size.csv). SSD found 20 of 189 smaller logos and 135 of 278 larger ones. I recorded the ten-pixel definition alongside the figures because the EDA groups logos by area.
+
+**23 December 2026 · OpenAI Codex · Choosing a common test device**
+
+> id keep the cpu as primary since the other will be running it on ther mac
+
+Codex initially suggested comparing the models on my RTX 3090. I wanted the others to be able to repeat the evaluation on their Macs. Codex explained that MPS uses the Mac’s GPU and helped separate the test device from the training device. The [SSD CPU run](../results/ssd/evaluation/comparison_metrics.csv) and the [earlier GPU run](../results/ssd/shared_gpu.csv) used the same weights. Both gave 155 matches, 270 false positives and 312 misses. Their AP scores agreed to two decimal places.
 
 **23 December 2026 · OpenAI Codex · Drafting my report and journal**
 
