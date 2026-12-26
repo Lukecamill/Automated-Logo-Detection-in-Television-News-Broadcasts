@@ -94,8 +94,14 @@ def resolve_run(detector, identity, *, force=False, named=None):
                 if not best.is_relative_to(folder.resolve()) or sha256(best) != result["sha256"]:
                     raise ValueError(f"Invalid completed checkpoint in {folder}")
                 return Run(folder, best)
-            if detector == "yolo26" or (folder / "last.pt").is_file():
+            latest = folder / ("last.ckpt" if detector == "rfdetr" else "last.pt")
+            if detector == "yolo26" or latest.is_file():
                 return Run(folder, resume=True)
+            if detector == "rfdetr":
+                native_outputs = ("metrics.csv", "checkpoint_best_total.pth", "checkpoint_best_ema.pth",
+                                  "checkpoint_best_regular.pth", "last_ema.pth")
+                if any((folder / name).exists() for name in native_outputs) or any(folder.glob("checkpoint_*.ckpt")):
+                    raise FileNotFoundError(f"Missing resumable state {latest}")
             if (folder / "best.pt").exists() or (folder / "history.csv").exists():
                 raise FileNotFoundError(f"Missing resumable state in {folder}")
         if name and not published:
