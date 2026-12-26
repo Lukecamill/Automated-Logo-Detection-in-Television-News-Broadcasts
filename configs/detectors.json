@@ -35,8 +35,12 @@
   },
   "rfdetr": {
     "owner": "Tristin Bezzina",
-    "architecture": "RF-DETR",
-    "notebook": "2_RFDETR_TristinBezzina.ipynb"
+    "architecture": "RF-DETR Small",
+    "notebook": "2_RFDETR_TristinBezzina.ipynb",
+    "pretrained": "rf-detr-small.pth",
+    "image_size": 512,
+    "rfdetr_version": "1.14.0",
+    "experiments": "configs/rfdetr-search.json"
   },
   "ssd": {
     "owner": "Jake Desira",
