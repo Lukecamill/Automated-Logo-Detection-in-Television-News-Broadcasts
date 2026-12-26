@@ -26,6 +26,7 @@
     "early_stopping_use_ema": true,
     "checkpoint_interval": 5,
     "run_test": false,
-    "tensorboard": false
+    "tensorboard": false,
+    "eval_backend": "faster_coco_eval"
   }
 }
