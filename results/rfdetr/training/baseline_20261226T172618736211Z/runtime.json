@@ -1,0 +1,15 @@
+[
+  {
+    "python": "3.12.10",
+    "rfdetr": "1.14.0",
+    "torch": "2.14.1+cu126",
+    "torchvision": "0.29.1+cu126",
+    "lightning": "2.6.6",
+    "device": "cuda",
+    "amp_dtype": "auto",
+    "cuda": "12.6",
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "vram_bytes": 25769279488,
+    "elapsed_seconds": 578.0304772
+  }
+]

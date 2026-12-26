@@ -1,4 +1,12 @@
 {
-  "selected": null,
-  "files": {}
+  "selected": "baseline_20261226T172618736211Z.pth",
+  "files": {
+    "baseline_20261226T172618736211Z.pth": "ff75ca535ba81bdc3882d8cecb71ecf9092c483c894c743fb878dfc2c0022ee9"
+  },
+  "training": {
+    "baseline_20261226T172618736211Z.pth": {
+      "run": "baseline_20261226T172618736211Z",
+      "signature": "70e8aaa88aacab3f5a6ece3fd3ed46880b26953e12d11d5b5d3ce099483a2785"
+    }
+  }
 }
