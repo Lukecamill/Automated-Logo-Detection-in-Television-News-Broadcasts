@@ -8,5 +8,12 @@
       "run": "baseline_20261226T172618736211Z",
       "signature": "70e8aaa88aacab3f5a6ece3fd3ed46880b26953e12d11d5b5d3ce099483a2785"
     }
+  },
+  "archives": {
+    "baseline_20261226T172618736211Z.pth": {
+      "parts": 3,
+      "sha256": "9e10bfd8058bd37c86a0f1e5813126ba2d0d5661779fae8cda450d9e52613949",
+      "uncompressed_bytes": 127485833
+    }
   }
 }
