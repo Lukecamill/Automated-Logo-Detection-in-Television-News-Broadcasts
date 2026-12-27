@@ -30,8 +30,19 @@
   },
   "retinanet": {
     "owner": "Nathan Vella",
-    "architecture": "RetinaNet",
-    "notebook": "2_RetinaNet_NathanVella.ipynb"
+    "architecture": "RetinaNet ResNet-50 FPN v2",
+    "notebook": "2_RetinaNet_NathanVella.ipynb",
+    "pretrained": "RetinaNet_ResNet50_FPN_V2_Weights.COCO_V1",
+    "image_size": 512,
+    "batch_size": 2,
+    "epochs": 30,
+    "patience": 7,
+    "optimizer": "SGD",
+    "lr": 0.001,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "clip_grad_norm": 10.0,
+    "experiments": "configs/retinanet-search.json"
   },
   "rfdetr": {
     "owner": "Tristin Bezzina",

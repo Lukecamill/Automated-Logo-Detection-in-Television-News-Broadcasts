@@ -86,9 +86,29 @@ I reviewed the metrics table, inspected the successful and missed detections, an
 
 ### Nathan Vella · RetinaNet
 
-- **Tool, date and purpose** — [Complete]
-- **Prompt and response evidence** — [Add the exchange or screenshot]
-- **What changed and how I checked it** — [Complete in your own words]
+**26–27 December 2026 · OpenAI Codex · Git workflow and model verification**
+
+> lets do it guide me the first bit so i understand github more
+
+Codex explained the history shown by Git and created the local branch. I ran the branch, status and log commands in the terminal. One part of the explanation was “The asterisk indicates your active branch.” Seeing the RF-DETR commits in the log illustrated why the current branch and the list of all branches are different.
+
+> lets speed up now and get going on what i need to do
+
+Codex installed the dependencies, implemented the RetinaNet training and analysis code, drafted documentation, started the MPS baseline and reported “The first real GPU update worked. RetinaNet processed one frame with two logos and one empty frame, produced a finite loss of 0.743, and changed its classifier weights.” The [tests](../tests/test_retinanet.py) check the one-channel target convention, low-confidence AP example and checkpoint recovery. The [notebook](../notebooks/2_RetinaNet_NathanVella.ipynb) separates initial anchor coverage from validation accuracy. All model inputs came from the existing grouped export.
+
+> stop at epoch 10 which is now and evaluate and make the model ebetter
+
+Codex proposed “I’ll compare 512, 640 and 768-pixel inference on the same 300 validation frames.” The initial CPU trial on epoch 8 stopped before completion. Epoch 10 scored highest on validation, so Codex compared all three sizes on the Mac GPU with those weights. The [results](../results/retinanet/validation_sizes.csv) justified keeping 512 pixels. It ran fastest and scored slightly higher than 640. Codex then ran the CPU test on the 150 held-out frames.
+
+> are you sure thats right check the others aswell how they treated it but don tmodify the others important
+
+Codex checked the saved settings and training histories. Faster R-CNN had the same batch size and SGD settings. Its training stopped at epoch 13, but epoch 6 had the best validation score. This explained why the model with the highest validation AP50–95 can come from an earlier epoch.
+
+> but see that we have an early stopping and if needed togo for more then 30
+
+The first plan for the follow-up run required all 30 epochs. Codex proposed “I’ll use seven epochs of patience, matching Kurt and Luke.” The revised [run guide](../results/retinanet/README.md) explains when training stops early, when it continues beyond epoch 30 and how to identify the best checkpoint.
+
+<!-- Add Nathan's own verification and any corrections after reviewing the notebook. -->
 
 ### Tristin Bezzina · RF-DETR
 
