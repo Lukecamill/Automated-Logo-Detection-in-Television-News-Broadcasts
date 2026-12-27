@@ -24,6 +24,16 @@ The repository session started with the assignment brief, group work allocation 
 
 On 23 December we adopted CPU inference for the shared comparison so that contributors could repeat it without a dedicated GPU. Codex updated the configuration and reran SSD on the 150 test frames using the saved epoch 28 weights. YOLO26n and Faster R-CNN already had CPU exports. Codex checked the three sets of saved predictions against their published scores. The earlier GPU checks remain useful for explaining small differences near a confidence threshold.
 
+### Tristin Bezzina · RF-DETR and comparative analysis
+
+I used ChatGPT and Codex together throughout the implementation, experimentation and evaluation of RF-DETR. Initially, I used ChatGPT to develop an understanding of the models' architecture and training mechanism, allowing me to identify the modifications required for the logo detection task before proceeding with the implementation.
+
+I adopted an iterative approach in which I used ChatGPT as a colleague to discuss potential approaches, challenge my interpretations and investigate alternative explanations. Once a methodology was agreed upon, I refined the prompts through further discussion before providing them to Codex for implementation. The implementation was divided into stages, allowing me to understand and review each stage before proceeding to the next.
+
+Following each training experiment, I examined the results and discussed my interpretations with ChatGPT. These discussions helped identify weaknesses in the trained models and formulate further experiments supported by the observed validation results.
+
+I applied a similar approach to the comparative analysis, using ChatGPT to understand the implications of the EDA findings and discuss which comparisons would be meaningful across the five detectors. The resulting methodology was then provided to Codex for implementation, using the existing evaluation outputs and shared scoring framework.
+
 [Describe the rest of the group's sequence of tools. Identify which suggestions were accepted, independently tested, changed or rejected. Include the relevant commits, tests and reviewers.]
 
 ## 4. Prompts and Responses by Student
@@ -110,11 +120,46 @@ The first plan for the follow-up run required all 30 epochs. Codex proposed “I
 
 <!-- Add Nathan's own verification and any corrections after reviewing the notebook. -->
 
-### Tristin Bezzina · RF-DETR
+### Tristin Bezzina · RF-DETR & comparison between models
 
-- **Tool, date and purpose** — [Complete]
-- **Prompt and response evidence** — [Add the exchange or screenshot]
-- **What changed and how I checked it** — [Complete in your own words]
+**24–27 December 2026 · ChatGPT · Understanding the model before implementation**
+
+> could you help me understand what these query vectors are and where they come from
+
+Through further questioning, ChatGPT helped me understand how RF-DETR uses object queries, attention mechanisms and separate prediction heads to detect multiple objects within an image. This allowed me to understand which architectural components needed to be adapted for single-class logo detection and which pre-trained components could be retained. The classification-head adaptation was subsequently verified through tensor comparisons in the [RF-DETR notebook](../notebooks/2_RFDETR_TristinBezzina.ipynb).
+
+**ChatGPT and Codex · Establishing a justified baseline configuration**
+
+> before proceeding with baseline training, I want to understand the reasoning behind the selected hyper-parameter values. Since the baseline will serve as the reference against which subsequent experiments are compared its configuration should not be selected arbitrarily. investigate the recommended training settings provided by the authors of RF-DETR compare them with our proposed configuration and explain which settings should be retained or modified given the characteristics of our dataset so that you give me ideas and not just solutions
+
+I questioned the initially proposed training configuration because the choice of several hyper-parameters was not sufficiently justified. Through further discussion, Codex inspected the default training configuration defined internally within the installed RF-DETR API and compared it with the recommendations provided by the model's authors. This helped me understand which parameters were inherited from the original implementation and which were explicitly modified for our task.
+
+Following this investigation, I revised the encoder learning rate, learning-rate scheduler, warmup and maximum number of epochs. The documented fine-tuning settings provided a justified baseline from which subsequent experimental modifications could be investigated.
+
+**27 December 2026 · ChatGPT and Codex · Designing a targeted experiment**
+
+> implement the 640 × 640 resolution experiment while keeping all other baseline training settings unchanged wherever possible. document the architectural motivation, the validation evidence supporting this modification, and the expected improvements in small-logo recall and localisation.
+
+The baseline validation analysis identified considerably lower recall for small logos than for larger logos. Following discussions about the model's patch-based architecture, I investigated whether increasing the input resolution could improve their detection. Codex implemented the experiment using the original pretrained weights and otherwise unchanged training settings.
+
+The validation results showed that small-logo recall increased from 37.54% to 46.08%, while AP50–95 remained relatively unchanged. This demonstrated that an experimentally justified modification can improve a particular weakness without necessarily improving overall detection performance.
+
+**27 December 2026 · ChatGPT and Codex · Questioning hard-negative sampling**
+
+> increase how frequently these verified examples are sampled during training - or can we just increase their weight?
+
+Following an increase in false positives i discussed whether the model could benefit from additional exposure to challenging negative examples codex investigated RF-DETR's support for custom sampling and assisted in identifying candidate training frames for inspection.
+
+Further discussion and visual inspection revealed inconsistent treatment of certain official and institutional emblems in the existing annotations. I therefore decided not to proceed with hard-negative sampling, as increasing the frequency of inconsistently annotated images could reinforce contradictory training signals. No sampler was implemented and the annotations remained unchanged.
+
+**27 December 2026 · ChatGPT and Codex · Comparative analysis methodology**
+
+> rather than comparing the detectors solely through their overall evaluation metrics,  would like to investigate how their performance varies according to the characteristics identified through the EDA, particularly logo size and the number of logos present within a frame i also want to investigate differences in false positives and bounding-box localisation given the existing evaluation artifects, discuss whether these comparisons can be conducted consistently across all five detectors and what limitations should be considered when interpreting the results.
+
+ChatGPT helped me understand how the existing evaluation artifects could be used for a more detailed comparison. Through further discussion, I developed a prompt instructing Codex to investigate the available predictions, EDA findings, evaluation framework and assignment requirements before implementing the analysis.
+
+The resulting [comparison notebook](../notebooks/3_results_comparison.ipynb) evaluates performance according to logo size, scene density, localisation and false positives, alongside the overall metrics. I reviewed the reported findings and discussed their interpretation, distinguishing observed performance differences from possible architectural explanations. The analysis reused the saved predictions without additional training, inference or test-set tuning.
+
 
 ### Jake Desira · SSD
 
@@ -171,6 +216,15 @@ Codex used the project brief, my notebook, the training histories and the saved 
 - **Scope correction.** The assistant initially proposed filling in the SSD notebook. Jake clarified that the outline should remain. This distinction matters because each student is responsible for their own model.
 - **Checking an AI-generated implementation.** During testing the first device label came from the model wrapper and incorrectly described a GPU run as CPU. The evaluator was changed to read the active inference device. A rerun confirmed the device label and exposed one confidence value crossing the threshold between CPU and GPU.
 
+**Tristin Bezzina · RF-DETR and comparative analysis**
+- **Justification of the baseline configuration.** The initially proposed training configuration included several hyper-parameter values that were not sufficiently justified. I questioned these choices and requested further investigation of RF-DETR's internal training defaults and official fine-tuning recommendations. This resulted in a baseline configuration grounded in the model's documented settings rather than arbitrarily selected values.
+
+- **Checkpoint metadata verification.** The initial implementation assumed that `checkpoint_best_total.pth` contained the epoch number associated with the selected model. When reviewing the implementation, I questioned where this information originated. Further investigation revealed that RF-DETR removes the epoch key when producing the final inference checkpoint. The implementation was corrected to retrieve the epoch from the corresponding EMA checkpoint and verify it against the recorded validation results. Regression tests were added to check the corrected behaviour.
+
+- **Reconsidering an experimental modification.** Hard-negative sampling was initially proposed to address the increase in false positives. However, further investigation and visual inspection revealed inconsistencies in the existing annotations. I therefore decided not to proceed with this experiment, as it could reinforce contradictory training signals. This demonstrated the importance of examining the assumptions behind a suggested modification before implementing it.
+
+- **Consistency of the comparative evaluation.** During the comparative analysis, different YOLO26n evaluation exports were identified. Its native Ultralytics results and GPU evaluation differed from the shared CPU evaluation results. The comparison was therefore restricted to the verified shared CPU exports for all five detectors, ensuring that the reported differences were based on the same test frames and scoring methodology.
+
 [Add other members' verified examples. State what the tool got wrong and what evidence changed the conclusion.]
 
 ## 6. Individual Reflections
@@ -202,7 +256,15 @@ Overall, the project increased my confidence in using generative AI for academic
 
 ### Tristin Bezzina
 
-[Write your own reflection. What did you learn or find surprising? Which use helped most? Where did checking the output take more time than it saved? How has your view of AI in academic work changed?]
+Throughout this project, I found generative AI particularly useful as a means of developing my understanding before proceeding with an implementation. Through questioning and discussion, I was able to understand the RF-DETR architecture, its training mechanism and the reasoning behind different experimental configurations.
+
+Rather than using AI solely to obtain solutions, I found it more beneficial to treat it as a colleague with whom I could discuss ideas and challenge my own interpretations. This was particularly useful when analysing experimental results, as an improvement in one metric did not necessarily indicate an improvement in overall detection performance. These discussions helped me consider alternative explanations and make more informed decisions regarding subsequent experiments.
+
+Using ChatGPT to refine my ideas before providing implementation instructions to Codex also improved my productivity. Dividing the implementation into smaller stages allowed me to understand and review the code progressively rather than receiving a complete implementation with which I was unfamiliar.
+
+However, I found that AI-generated recommendations and implementations still required careful verification. Some suggestions initially appeared reasonable but were not necessarily supported by the characteristics of our dataset or the behaviour of the underlying API. This occasionally required further investigation and repeated clarification, although it also encouraged me to develop a deeper understanding of the problem.
+
+Overall, this experience reinforced my view that generative AI is most beneficial when used to complement one's reasoning rather than replace it. I would adopt a similar approach in future academic projects, using AI to explore ideas, challenge assumptions and assist with implementation while retaining responsibility for the methodological decisions and interpretation of results.
 
 ### Jake Desira
 
