@@ -1,12 +1,17 @@
 {
   "selected": "baseline_20261227T092207786074Z.pt",
   "files": {
-    "baseline_20261227T092207786074Z.pt": "d2fbce8d18972f518086beb34868f0b727c1c6dd0bad30a23eafadfa5f3b95bd"
+    "baseline_20261227T092207786074Z.pt": "d2fbce8d18972f518086beb34868f0b727c1c6dd0bad30a23eafadfa5f3b95bd",
+    "full30_20261227T132632042307Z.pt": "1586d7fae6a5930a3bbdef86cb9633fed9a5f3efcb8e35124da638ba0335c744"
   },
   "training": {
     "baseline_20261227T092207786074Z.pt": {
       "run": "baseline_20261227T092207786074Z",
       "signature": "7cdbf396f102e99d2c5558052a98deeaf0e896a42edfc4cd68ae36995da95201"
+    },
+    "full30_20261227T132632042307Z.pt": {
+      "run": "full30_20261227T132632042307Z",
+      "signature": "905564c68d5bd0373e82138f8655b686eb22a657ba26d2be0db6a0f24e29e590"
     }
   },
   "archives": {
@@ -14,6 +19,11 @@
       "parts": 3,
       "sha256": "5131340db71f40ee262ad2fe4279917bd044ea18394c97593a182074816341b9",
       "uncompressed_bytes": 145645339
+    },
+    "full30_20261227T132632042307Z.pt": {
+      "parts": 3,
+      "sha256": "1a96f332e27d6f43fc07e78ea915c2f271bef79193374c0d712bc53780290ffd",
+      "uncompressed_bytes": 145651867
     }
   }
 }

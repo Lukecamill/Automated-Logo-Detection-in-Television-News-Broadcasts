@@ -1,0 +1,2 @@
+reason,epoch,max_epochs
+early_stopping,32,50

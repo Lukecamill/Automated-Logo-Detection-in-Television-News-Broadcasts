@@ -57,11 +57,11 @@ For example, if epoch 12 is best and the next seven scores are lower or equal, t
 
 The training command writes to `full30_*` folders. It leaves the ten-epoch model and CPU results in place.
 
-## What to send back
+## GPU follow-up
 
-Send Nathan `history.csv` and `stop.csv` from `results/retinanet/training/full30_*/`, the GPU name and the PyTorch and TorchVision versions. The stop file records the final epoch and the reason training ended. Keep the entire `runs/retinanet/train/full30_*/` directory on the training computer. It contains `best.pt` for inference, `last.pt` for resuming and the run settings. Keep the raw run directory out of Git.
+The [RTX 3090 run](training/full30_20261227T132632042307Z/runtime.json) reached its best validation AP50–95 of **10.52%** at epoch 25. The best score after epoch 30 was 10.24%. [Early stopping](training/full30_20261227T132632042307Z/stop.csv) ended training at epoch 32. The [Mac baseline](training/baseline_20261227T092207786074Z/history.csv) retained the higher score of **14.62%** at 512 pixels and remains the source of the CPU test results.
 
-If the run passes epoch 30, compare the best validation AP50–95 through epoch 30 with the best afterwards. Compare the best of the entire run with the Mac [baseline](training/baseline_20261227T092207786074Z/history.csv) at 512 pixels. Hardware and library versions can affect that comparison.
+The [history](training/full30_20261227T132632042307Z/history.csv) and [curves](training/full30_20261227T132632042307Z/learning_curves.png) cover the completed 16-image run. A separate batch-two attempt stopped during epoch 10 and is excluded. The GPU run made 66 optimiser updates per epoch compared with 525 for the baseline. Both started from COCO weights. Hardware, precision, batch size and the number of updates differ, so this comparison cannot isolate the effect of any one change.
 
 ## Review and selection
 
