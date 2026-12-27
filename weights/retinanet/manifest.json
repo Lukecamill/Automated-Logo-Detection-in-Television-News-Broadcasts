@@ -1,4 +1,19 @@
 {
-  "selected": null,
-  "files": {}
+  "selected": "baseline_20261227T092207786074Z.pt",
+  "files": {
+    "baseline_20261227T092207786074Z.pt": "d2fbce8d18972f518086beb34868f0b727c1c6dd0bad30a23eafadfa5f3b95bd"
+  },
+  "training": {
+    "baseline_20261227T092207786074Z.pt": {
+      "run": "baseline_20261227T092207786074Z",
+      "signature": "7cdbf396f102e99d2c5558052a98deeaf0e896a42edfc4cd68ae36995da95201"
+    }
+  },
+  "archives": {
+    "baseline_20261227T092207786074Z.pt": {
+      "parts": 3,
+      "sha256": "5131340db71f40ee262ad2fe4279917bd044ea18394c97593a182074816341b9",
+      "uncompressed_bytes": 145645339
+    }
+  }
 }

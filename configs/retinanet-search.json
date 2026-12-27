@@ -1,0 +1,6 @@
+{
+  "baseline": {"base_sizes": [32, 64, 128, 256, 512], "colour_jitter": 0.0},
+  "small_anchors": {"base_sizes": [16, 32, 64, 128, 256], "colour_jitter": 0.0},
+  "full30": {"base_sizes": [32, 64, 128, 256, 512], "colour_jitter": 0.0, "epochs": 50, "patience": 7},
+  "colour": {"base_sizes": [32, 64, 128, 256, 512], "colour_jitter": 0.2}
+}
