@@ -19,6 +19,9 @@ def training_config(detector, experiment="baseline"):
     if "experiments" in settings:
         search = read_json(ROOT / settings["experiments"])
         config = search[experiment] if isinstance(search, dict) else search
+    if detector == "retinanet" and experiment == "baseline":
+        # Keep the published Mac identity when the search file repeats its defaults.
+        config = {k: v for k, v in config.items() if k not in settings or v != settings[k]}
     return dict(experiment=experiment, config=config, model=settings, seed=PROJECT["seed"],
                 data=DATA["manifest_sha256"], fingerprint=DATA["grouped_fingerprint"],
                 evaluation=EVAL)

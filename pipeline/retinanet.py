@@ -44,11 +44,11 @@ class RetinaDataset(LogoDataset):
         return image, target
 
 
-def loader(rows, *, train=False, jitter=0.0):
+def loader(rows, *, train=False, jitter=0.0, batch_size=None):
     import torch
 
     return torch.utils.data.DataLoader(
-        RetinaDataset(rows, jitter), batch_size=SETTINGS["batch_size"], shuffle=train,
+        RetinaDataset(rows, jitter), batch_size=SETTINGS["batch_size"] if batch_size is None else batch_size, shuffle=train,
         generator=torch.Generator().manual_seed(PROJECT["seed"]),
         collate_fn=collate_detection_batch, num_workers=0,
     )
@@ -107,29 +107,36 @@ def build_model(config, *, pretrained=False, allow_download=False):
     return model
 
 
-def optimizer_for(model):
+def optimizer_for(model, config=None):
     import torch
 
-    return torch.optim.SGD(
-        (p for p in model.parameters() if p.requires_grad), lr=SETTINGS["lr"],
-        weight_decay=SETTINGS["weight_decay"], momentum=SETTINGS["momentum"],
-    )
+    options = {**SETTINGS, **(config or {})}
+    params = [p for p in model.parameters() if p.requires_grad]
+    kwargs = dict(lr=options["lr"], weight_decay=options["weight_decay"])
+    if options["optimizer"] == "SGD":
+        return torch.optim.SGD(params, momentum=options["momentum"], **kwargs)
+    if options["optimizer"] == "AdamW":
+        return torch.optim.AdamW(params, **kwargs)
+    raise ValueError(f"Unknown RetinaNet optimizer: {options['optimizer']}")
 
 
-def train_step(model, batch, optimizer, device):
+def train_step(model, batch, optimizer, device, *, bf16=False, clip_grad_norm=None):
     import torch
 
     images, targets = batch
     images = [image.to(device) for image in images]
     targets = [{k: t[k].to(device) for k in ("boxes", "labels")} for t in targets]
     optimizer.zero_grad(set_to_none=True)
-    losses = model(images, targets)
-    cls, box = losses["classification"], losses["bbox_regression"]
-    total = cls + box
+    # Only the forward pass uses BF16. Gradients, optimiser state and validation stay FP32.
+    with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=bf16):
+        losses = model(images, targets)
+        cls, box = losses["classification"], losses["bbox_regression"]
+        total = cls + box
     if not torch.isfinite(total).item():
         raise FloatingPointError("Non-finite training loss")
     total.backward()
-    torch.nn.utils.clip_grad_norm_(model.parameters(), SETTINGS["clip_grad_norm"], error_if_nonfinite=True)
+    limit = SETTINGS["clip_grad_norm"] if clip_grad_norm is None else clip_grad_norm
+    torch.nn.utils.clip_grad_norm_(model.parameters(), limit, error_if_nonfinite=True)
     optimizer.step()
     return cls.item(), box.item()
 
@@ -138,7 +145,7 @@ def train_mode(model):
     import torch
 
     model.train()
-    # With two frames per batch, keep the COCO running means and variances fixed.
+    # Keep COCO running statistics fixed across batch sizes.
     for layer in model.backbone.body.modules():
         if isinstance(layer, torch.nn.BatchNorm2d):
             layer.eval()
@@ -196,14 +203,14 @@ def predict(model, rows, device, *, batch_size=1):
     return frames
 
 
-def validate(model, rows, device):
+def validate(model, rows, device, *, batch_size=None):
     from contextlib import redirect_stdout
     from io import StringIO
 
     if not rows or any(row["split"] != "val" for row in rows):
         raise ValueError("Selection requires validation rows only")
     truth = {row["filename"]: ground_truth(row) for row in rows}
-    frames = predict(model, rows, device, batch_size=SETTINGS["batch_size"])
+    frames = predict(model, rows, device, batch_size=SETTINGS["batch_size"] if batch_size is None else batch_size)
     with redirect_stdout(StringIO()):
         ap50, ap = coco_ap(truth, frames)
     if not (0 <= ap50 <= 1 and 0 <= ap <= 1):
@@ -309,12 +316,20 @@ def train(experiment="baseline", *, allow_download=False, force=False, stop_afte
         np.random.seed(seed)
         torch.manual_seed(seed)
         rows = read_rows(MANIFEST_PATH)
+        options = {**SETTINGS, **config}
+        precision = options.get("precision", "fp32")
+        if precision not in ("fp32", "bf16"):
+            raise ValueError(f"Unsupported precision: {precision}")
+        bf16 = precision == "bf16"
+        if bf16 and (device.type != "cuda" or not torch.cuda.is_bf16_supported()):
+            raise RuntimeError("This recipe needs CUDA BF16. Choose fp32 in retinanet-search.json to train elsewhere.")
+        eval_batch = options.get("eval_batch_size", options["batch_size"])
         train_data = loader([r for r in rows if r["split"] == "train"], train=True,
-                            jitter=config["colour_jitter"])
+                            jitter=config["colour_jitter"], batch_size=options["batch_size"])
         val_rows = [r for r in rows if r["split"] == "val"]
-        val_data = loader(val_rows)
+        val_data = loader(val_rows, batch_size=eval_batch)
         model = build_model(config, pretrained=not plan.resume, allow_download=allow_download).to(device)
-        optimizer = optimizer_for(model)
+        optimizer = optimizer_for(model, config)
         folder = plan.folder
         history = []
         if plan.resume:
@@ -347,17 +362,18 @@ def train(experiment="baseline", *, allow_download=False, force=False, stop_afte
             sum_cls = sum_box = 0.0
             seen = 0
             for i, batch in enumerate(train_data, 1):
-                cls, box = train_step(model, batch, optimizer, device)
+                cls, box = train_step(model, batch, optimizer, device, bf16=bf16,
+                                      clip_grad_norm=options["clip_grad_norm"])
                 count = len(batch[0])
                 seen += count
                 sum_cls += cls * count
                 sum_box += box * count
-                if i == 1 or i % 50 == 0 or i == len(train_data):
+                if i == 1 or i % min(50, max(1, len(train_data) // 10)) == 0 or i == len(train_data):
                     print(f"Epoch {epoch} | batch {i}/{len(train_data)} | "
                           f"mean loss {(sum_cls + sum_box)/seen:.4f} | {perf_counter()-start:.1f}s", flush=True)
             if seen != len(train_data.dataset):
                 raise RuntimeError("Training coverage mismatch")
-            ap50, ap = validate(model, val_rows, device)
+            ap50, ap = validate(model, val_rows, device, batch_size=eval_batch)
             history.append(dict(epoch=epoch, train_loss=(sum_cls+sum_box)/seen,
                                 classification_loss=sum_cls/seen, regression_loss=sum_box/seen,
                                 val_ap50=ap50, val_ap50_95=ap, elapsed_minutes=(perf_counter()-start)/60))
@@ -408,11 +424,10 @@ def select_winner(experiments):
                                    val_ap50_95=float(winner["val_ap50_95"]), sha256=sha256(plan.weights))))
         del saved
     plan, winner = max(entries, key=lambda item: item[1]["val_ap50_95"])
-    if plan.weights.parent == PATHS.weights:
-        if sha256(checkpoint(DETECTOR)) != winner["sha256"]:
-            raise ValueError("Active checkpoint differs from the validation winner")
-    else:
-        register(DETECTOR, plan.weights, filename=plan.folder.name + ".pt")
+    # A published candidate can win while an earlier model is still active.
+    # Reuse its registered filename so the archive and training identity stay intact.
+    filename = plan.weights.name if plan.weights.parent == PATHS.weights else plan.folder.name + ".pt"
+    register(DETECTOR, plan.weights, filename=filename)
     write_csv(PATHS.results / "validation_selection.csv", [row for _, row in entries], winner.keys())
     return winner
 

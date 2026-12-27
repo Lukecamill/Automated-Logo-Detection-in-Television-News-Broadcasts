@@ -94,6 +94,28 @@ class ProtocolTests(unittest.TestCase):
 @unittest.skipUnless(all(find_spec(p) for p in ("torch", "torchvision", "PIL", "filelock")),
                      "Requires configs/requirements-retinanet.txt")
 class TensorTests(unittest.TestCase):
+    def test_published_baseline_and_gpu_recipe_are_distinct(self):
+        from pipeline import read_json
+        baseline = training_config("retinanet", "baseline")
+        manifest = read_json(rn.PATHS.weights / "manifest.json")
+        published = [v for v in manifest["training"].values() if v["run"].startswith("baseline_")]
+        self.assertIn(rn.signature(baseline), [v["signature"] for v in published])
+        cfg = training_config("retinanet", "full30")["config"]
+        self.assertEqual((cfg["batch_size"], cfg["eval_batch_size"], cfg["precision"]), (16, 16, "bf16"))
+        self.assertEqual(len(rn.loader([{}] * 1049, batch_size=cfg["batch_size"])), 66)
+
+    def test_optimizer_reads_experiment_settings(self):
+        import torch
+        model = torch.nn.Linear(2, 1)
+        options = dict(optimizer="SGD", lr=.003, momentum=.8, weight_decay=.002)
+        opt = rn.optimizer_for(model, options)
+        self.assertIsInstance(opt, torch.optim.SGD)
+        for key in ("lr", "momentum", "weight_decay"):
+            self.assertEqual(opt.param_groups[0][key], options[key])
+        self.assertIsInstance(rn.optimizer_for(model, {"optimizer": "AdamW"}), torch.optim.AdamW)
+        with self.assertRaisesRegex(ValueError, "optimizer"):
+            rn.optimizer_for(model, {"optimizer": "unknown"})
+
     def test_label_zero_and_background(self):
         import torch
         with (patch("pipeline.faster_rcnn.read_image", return_value=torch.zeros(3, 10, 10)),
@@ -204,6 +226,40 @@ class TensorTests(unittest.TestCase):
                     rn.evaluate_saved()
                 infer.assert_called_once()
 
+    def test_select_between_published_checkpoints(self):
+        import torch
+        from pipeline import read_json
+
+        for score, expected in ((.41, "full30"), (.40, "baseline"), (.39, "baseline")):
+            with self.subTest(score=score), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                paths = DetectorPaths(root / "runs", root / "weights", root / "results")
+                paths.weights.mkdir()
+                manifest = paths.weights / "manifest.json"
+                manifest.write_text(json.dumps({"selected": None, "files": {}}))
+                with (patch.object(rn, "PATHS", paths),
+                      patch("pipeline.training.detector_paths", return_value=paths),
+                      patch("pipeline.checkpoints.detector_paths", return_value=paths)):
+                    # Register the baseline last so it starts active in every case.
+                    for name, ap in (("full30", score), ("baseline", .40)):
+                        identity = training_config("retinanet", name)
+                        run = rn.resolve_run("retinanet", identity)
+                        run.start(identity)
+                        row = dict(epoch=1, val_ap50=.6, val_ap50_95=ap)
+                        best = run.folder / "best.pt"
+                        torch.save(dict(identity=identity, epoch=1, history=[row]), best)
+                        rn.write_csv(run.folder / "history.csv", [row], row.keys())
+                        paths.export_training_tables(run.folder, "history.csv")
+                        run.finish(best)
+                        rn.register("retinanet", best, filename=name + ".pt")
+
+                    before = read_json(manifest)
+                    self.assertEqual(before["selected"], "baseline.pt")
+                    winner = rn.select_winner(["baseline", "full30"])
+                    self.assertEqual(winner["experiment"], expected)
+                    self.assertEqual(read_json(manifest), {**before, "selected": expected + ".pt"})
+                    self.assertEqual(rn.sha256(rn.checkpoint("retinanet")), winner["sha256"])
+
     def test_manual_stop_requires_matching_last_epoch(self):
         import torch
         with tempfile.TemporaryDirectory() as tmp:
@@ -251,7 +307,7 @@ class TensorTests(unittest.TestCase):
                   patch.object(rn, "build_model", side_effect=lambda *a, **k: torch.nn.Linear(1,1)) as build,
                   patch.object(rn, "validate", side_effect=scores),
                   patch.object(rn.RetinaDataset, "__getitem__", return_value=(None,{})),
-                  patch.dict(rn.SETTINGS, epochs=5, patience=2), redirect_stdout(io.StringIO())):
+                  patch.object(rn, "SETTINGS", dict(rn.SETTINGS, epochs=5, patience=2)), redirect_stdout(io.StringIO())):
                 with self.assertRaises(InterruptedError):
                     rn.train()
                 # Simulate a stop after saving the final epoch but before exporting its CSV.

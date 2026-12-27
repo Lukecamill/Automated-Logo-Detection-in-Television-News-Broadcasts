@@ -11,7 +11,7 @@ git clone --branch person3/retinanet https://github.com/Lukecamill/Automated-Log
 cd logospotter-retina
 ```
 
-Use Python 3.12. Choose one setup below. The NVIDIA commands reuse the group's CUDA 12.6 environment, which includes the TorchVision packages RetinaNet needs.
+Use Python 3.12. The Mac baseline uses batches of two. The GPU follow-up uses 16 images per optimiser update with unchanged SGD hyperparameters. Compare the validation scores with the different batch sizes and precision in mind. The [experiment settings](../../configs/retinanet-search.json) override the detector defaults. Choose one setup below. The NVIDIA commands reuse the group's CUDA 12.6 environment, which includes the TorchVision packages RetinaNet needs.
 
 **Windows with NVIDIA** (Command Prompt)
 
@@ -47,7 +47,7 @@ python -c "from pipeline.retinanet import training_device; print(training_device
 python -u -c "from pipeline.retinanet import train; train('full30', allow_download=True)"
 ```
 
-The first run downloads and verifies the COCO weights. The grouped v3 data is already in the repository. Expect 1,049 training frames, 300 validation frames and 525 batches per epoch. If the process is interrupted, activate the same environment and repeat the last command on the same machine. It resumes after the last completed validation and keeps the early stopping count. A completed run reuses its best checkpoint.
+The first run downloads and verifies the COCO weights. The grouped v3 data is already in the repository. The GPU recipe uses 1,049 training frames in 66 batches of up to 16, followed by 300 validation frames in FP32. The training forward pass uses CUDA BF16. For a fresh run on hardware without CUDA BF16, set `precision` to `fp32` in [the search file](../../configs/retinanet-search.json) and choose a batch size that fits. Changing either setting creates a different training identity. If the process is interrupted, activate the same environment and repeat the last command on the same machine. It resumes after the last completed validation and keeps the early stopping count. A completed run reuses its best checkpoint.
 
 ## When training stops
 
@@ -74,7 +74,7 @@ Open the notebook with the same environment. Set `MODE` once and run the cells i
 | `select` | Compares both completed runs by validation AP50–95, registers the winner, checks three input sizes and packages its weights. |
 | `test` | Replaces the RetinaNet test files with a CPU evaluation of the registered winner. |
 
-Only use `select` on the training computer after reviewing both histories. Exact ties favour the earlier epoch, the baseline and the smaller input. If the selected model changes, use `test` once, then return to `review`. Record that the same 150 test frames were evaluated again. Use validation scores for every selection decision.
+The Mac baseline remains active when another checkpoint is published. After reviewing both histories, use `select` with both checkpoints available locally or as numbered ZIP parts. This promotes the validation winner and checks all three input sizes. Exact ties favour the earlier epoch, the baseline and the smaller input. If the selected model changes, use `test` once, then return to `review`. Record that the same 150 test frames were evaluated again. Use validation scores for every selection decision.
 
 The [checkpoint selection](validation_selection.csv), [input sizes](validation_sizes.csv) and [CPU metrics](evaluation/comparison_metrics.csv) identify the model used. Keep all numbered ZIP parts beside the [manifest](../../weights/retinanet/manifest.json) so a fresh clone can restore the model automatically. To check the saved predictions with the group scorer, run `python -m pipeline score retinanet`.
 
