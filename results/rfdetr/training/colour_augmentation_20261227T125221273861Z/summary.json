@@ -1,0 +1,8 @@
+{
+  "weights": "checkpoint_best_total.pth",
+  "best_epoch": 5,
+  "selection": "best_validation_ap",
+  "val_ap50": 0.43246594071388245,
+  "val_ap50_95": 0.2262120097875595,
+  "recorded_training_seconds": 632.8218951000017
+}
