@@ -68,6 +68,37 @@ class AutomaticRuns(unittest.TestCase):
         released.unlink()
         self.assertIsNone(self.plan().weights)
 
+    def test_rfdetr_resume_requires_native_last_checkpoint(self):
+        weights = self.root / "weights" / "rfdetr"
+        weights.mkdir()
+        (weights / "manifest.json").write_text('{"files": {}, "selected": null}')
+        identity = training_config("rfdetr")
+        first = resolve_run("rfdetr", identity)
+        first.start(identity)
+
+        # Training may be interrupted before its first validation or save.
+        (first.folder / "training_config.json").write_text("{}")
+        self.assertNotEqual(resolve_run("rfdetr", identity).folder, first.folder)
+        for name in ("metrics.csv", "checkpoint_4.ckpt", "checkpoint_best_ema.pth"):
+            artifact = first.folder / name
+            artifact.touch()
+            with self.assertRaisesRegex(FileNotFoundError, "last.ckpt"):
+                resolve_run("rfdetr", identity)
+            artifact.unlink()
+
+        last = first.folder / "last.ckpt"
+        last.write_bytes(b"state")
+        resumed = resolve_run("rfdetr", identity)
+        self.assertTrue(resumed.resume)
+        self.assertEqual(resumed.folder, first.folder)
+        self.assertNotEqual(resolve_run("rfdetr", identity, force=True).folder, first.folder)
+
+        best = first.folder / "checkpoint_best_total.pth"
+        best.write_bytes(b"winner")
+        first.finish(best)
+        last.unlink()
+        self.assertEqual(resolve_run("rfdetr", identity).weights, best)
+
     def test_matching_experiment_when_another_is_selected(self):
         for experiment in ("baseline", "augmented"):
             identity = dict(self.identity, experiment=experiment)
