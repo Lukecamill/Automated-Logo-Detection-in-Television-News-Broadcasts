@@ -1,12 +1,17 @@
 {
-  "selected": "baseline_20261226T172618736211Z.pth",
+  "selected": "high_resolution_20261227T100942931645Z.pth",
   "files": {
-    "baseline_20261226T172618736211Z.pth": "ff75ca535ba81bdc3882d8cecb71ecf9092c483c894c743fb878dfc2c0022ee9"
+    "baseline_20261226T172618736211Z.pth": "ff75ca535ba81bdc3882d8cecb71ecf9092c483c894c743fb878dfc2c0022ee9",
+    "high_resolution_20261227T100942931645Z.pth": "ea17a0ba29bafd55fd01c0bf3eafdddd4764ebeb3c110fc9f11cc99d3724b73a"
   },
   "training": {
     "baseline_20261226T172618736211Z.pth": {
       "run": "baseline_20261226T172618736211Z",
       "signature": "70e8aaa88aacab3f5a6ece3fd3ed46880b26953e12d11d5b5d3ce099483a2785"
+    },
+    "high_resolution_20261227T100942931645Z.pth": {
+      "run": "high_resolution_20261227T100942931645Z",
+      "signature": "bf7e122f776d0f9b2d10c84bbf60696516b5dff6d47423e2a34181f47a12beab"
     }
   },
   "archives": {
@@ -14,6 +19,11 @@
       "parts": 3,
       "sha256": "9e10bfd8058bd37c86a0f1e5813126ba2d0d5661779fae8cda450d9e52613949",
       "uncompressed_bytes": 127485833
+    },
+    "high_resolution_20261227T100942931645Z.pth": {
+      "parts": 3,
+      "sha256": "266d9f06640d06d877e324853b8ba4e7ddd59f9f7310f227430b78dff31aaa01",
+      "uncompressed_bytes": 128370633
     }
   }
 }
