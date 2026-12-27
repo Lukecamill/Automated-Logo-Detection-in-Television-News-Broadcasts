@@ -4,6 +4,14 @@ Author draft for the [technical report](../latex/technical-report.pdf) · [Build
 
 ## Shared contribution
 
+My shared contribution focused on the comparative analysis of the five detectors. I developed the [comparison notebook](../../notebooks/3_results_comparison.ipynb), using the existing shared evaluation framework to compare the validation-selected checkpoints on the same 150 held-out test frames containing 467 annotated logos. Before comparing performance, I verified that the saved predictions and evaluation results followed the same dataset partitions, CPU inference protocol and scoring criteria.
+
+In addition to comparing AP50, AP75, AP50–95, precision, recall and F1, I investigated how detection performance varied according to logo size, the number of logos per frame and bounding-box localisation. The size groups were motivated by the dataset EDA, which identified a predominance of small logos. I also examined false positives on empty-label frames and investigated whether missed logos were associated with insufficient prediction confidence or poor localisation.
+
+I compared predictions from all five detectors on the same representative test frames to investigate differences that were not apparent from the aggregate metrics alone. The comparison identified strengths and weaknesses across the detectors, including differences in small-logo recall, false alarms and performance in crowded scenes. These findings were discussed in relation to the respective architectures and training methodologies, acknowledging that differences in performance cannot be attributed solely to architecture.
+
+[Comparison notebook](../../notebooks/3_results_comparison.ipynb) · [Comparison tables and figures](../../results/comparison/) · [Shared evaluation protocol](../pipeline.md#evaluation)
+
 ## Detector implementation
 
 ### Architecture and adaptation

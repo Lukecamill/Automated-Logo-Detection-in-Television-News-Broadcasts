@@ -1,0 +1,21 @@
+detector,reason,missed
+ssd,Competing match,0
+ssd,Below confidence 0.25,181
+ssd,Best IoU 0.10 to below 0.50,103
+ssd,Best IoU below 0.10,28
+yolo26,Competing match,0
+yolo26,Below confidence 0.25,208
+yolo26,Best IoU 0.10 to below 0.50,54
+yolo26,Best IoU below 0.10,33
+faster_rcnn,Competing match,0
+faster_rcnn,Below confidence 0.25,133
+faster_rcnn,Best IoU 0.10 to below 0.50,52
+faster_rcnn,Best IoU below 0.10,64
+retinanet,Competing match,0
+retinanet,Below confidence 0.25,179
+retinanet,Best IoU 0.10 to below 0.50,49
+retinanet,Best IoU below 0.10,40
+rfdetr,Competing match,0
+rfdetr,Below confidence 0.25,137
+rfdetr,Best IoU 0.10 to below 0.50,48
+rfdetr,Best IoU below 0.10,6

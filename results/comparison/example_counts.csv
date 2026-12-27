@@ -1,0 +1,21 @@
+example,filename,detector,labels,TP,FP,FN
+Press conference,img_27932b7a1abf_jpg.rf.ed8a69451723cbd7bfb8ffedd2dbf349.jpg,ssd,3,3,0,0
+Press conference,img_27932b7a1abf_jpg.rf.ed8a69451723cbd7bfb8ffedd2dbf349.jpg,yolo26,3,3,0,0
+Press conference,img_27932b7a1abf_jpg.rf.ed8a69451723cbd7bfb8ffedd2dbf349.jpg,faster_rcnn,3,3,5,0
+Press conference,img_27932b7a1abf_jpg.rf.ed8a69451723cbd7bfb8ffedd2dbf349.jpg,retinanet,3,3,1,0
+Press conference,img_27932b7a1abf_jpg.rf.ed8a69451723cbd7bfb8ffedd2dbf349.jpg,rfdetr,3,3,0,0
+Repeated backdrop marks,img_ef5fa1791d25_jpg.rf.c257a9029e7b66e0ed080638dda361b1.jpg,ssd,16,14,0,2
+Repeated backdrop marks,img_ef5fa1791d25_jpg.rf.c257a9029e7b66e0ed080638dda361b1.jpg,yolo26,16,2,0,14
+Repeated backdrop marks,img_ef5fa1791d25_jpg.rf.c257a9029e7b66e0ed080638dda361b1.jpg,faster_rcnn,16,4,4,12
+Repeated backdrop marks,img_ef5fa1791d25_jpg.rf.c257a9029e7b66e0ed080638dda361b1.jpg,retinanet,16,1,12,15
+Repeated backdrop marks,img_ef5fa1791d25_jpg.rf.c257a9029e7b66e0ed080638dda361b1.jpg,rfdetr,16,14,0,2
+Broadcast graphic,img_006f7791f2ed_jpg.rf.e5015f39ee6ec5acdb274fe2587e088b.jpg,ssd,0,0,1,0
+Broadcast graphic,img_006f7791f2ed_jpg.rf.e5015f39ee6ec5acdb274fe2587e088b.jpg,yolo26,0,0,0,0
+Broadcast graphic,img_006f7791f2ed_jpg.rf.e5015f39ee6ec5acdb274fe2587e088b.jpg,faster_rcnn,0,0,0,0
+Broadcast graphic,img_006f7791f2ed_jpg.rf.e5015f39ee6ec5acdb274fe2587e088b.jpg,retinanet,0,0,1,0
+Broadcast graphic,img_006f7791f2ed_jpg.rf.e5015f39ee6ec5acdb274fe2587e088b.jpg,rfdetr,0,0,1,0
+Hockey huddle,img_ca6de994773d_jpg.rf.ccc37e973b13508427121d20c68304a2.jpg,ssd,12,0,0,12
+Hockey huddle,img_ca6de994773d_jpg.rf.ccc37e973b13508427121d20c68304a2.jpg,yolo26,12,0,0,12
+Hockey huddle,img_ca6de994773d_jpg.rf.ccc37e973b13508427121d20c68304a2.jpg,faster_rcnn,12,1,0,11
+Hockey huddle,img_ca6de994773d_jpg.rf.ccc37e973b13508427121d20c68304a2.jpg,retinanet,12,1,2,11
+Hockey huddle,img_ca6de994773d_jpg.rf.ccc37e973b13508427121d20c68304a2.jpg,rfdetr,12,1,0,11
