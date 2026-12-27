@@ -31,5 +31,15 @@
   },
   "high_resolution": {
     "image_size": 640
+  },
+  "colour_augmentation": {
+    "inherits": "high_resolution",
+    "colour_jitter": {
+      "brightness": 0.10,
+      "contrast": 0.10,
+      "saturation": 0.08,
+      "hue": 0.0,
+      "p": 0.50
+    }
   }
 }
