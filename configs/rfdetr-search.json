@@ -28,5 +28,8 @@
     "run_test": false,
     "tensorboard": false,
     "eval_backend": "faster_coco_eval"
+  },
+  "high_resolution": {
+    "image_size": 640
   }
 }
