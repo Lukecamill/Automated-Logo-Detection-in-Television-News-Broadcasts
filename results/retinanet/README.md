@@ -11,7 +11,7 @@ git clone --branch person3/retinanet https://github.com/Lukecamill/Automated-Log
 cd logospotter-retina
 ```
 
-Use Python 3.12. The Mac baseline uses batches of two. The GPU follow-up uses 16 images per optimiser update with unchanged SGD hyperparameters. Compare the validation scores with the different batch sizes and precision in mind. The [experiment settings](../../configs/retinanet-search.json) override the detector defaults. Choose one setup below. The NVIDIA commands reuse the group's CUDA 12.6 environment, which includes the TorchVision packages RetinaNet needs.
+Use Python 3.12. The Mac baseline and the GPU follow-up both use batches of two, full precision and the same SGD settings. The [experiment settings](../../configs/retinanet-search.json) override the detector defaults. Choose one setup below. The NVIDIA commands reuse the group's CUDA 12.6 environment, which includes the TorchVision packages RetinaNet needs.
 
 **Windows with NVIDIA** (Command Prompt)
 
@@ -47,7 +47,7 @@ python -c "from pipeline.retinanet import training_device; print(training_device
 python -u -c "from pipeline.retinanet import train; train('full30', allow_download=True)"
 ```
 
-The first run downloads and verifies the COCO weights. The grouped v3 data is already in the repository. The GPU recipe uses 1,049 training frames in 66 batches of up to 16, followed by 300 validation frames in FP32. The training forward pass uses CUDA BF16. For a fresh run on hardware without CUDA BF16, set `precision` to `fp32` in [the search file](../../configs/retinanet-search.json) and choose a batch size that fits. Changing either setting creates a different training identity. If the process is interrupted, activate the same environment and repeat the last command on the same machine. It resumes after the last completed validation and keeps the early stopping count. A completed run reuses its best checkpoint.
+The first run downloads and verifies the COCO weights. The grouped v3 data is already in the repository. Each epoch covers 1,049 training images in 525 batches, followed by 300 validation images. If the process is interrupted, activate the same environment and repeat the last command on the same machine. It resumes after the last completed validation and keeps the early stopping count. A completed run reuses its best checkpoint.
 
 ## When training stops
 
@@ -57,11 +57,11 @@ For example, if epoch 12 is best and the next seven scores are lower or equal, t
 
 The training command writes to `full30_*` folders. It leaves the ten-epoch model and CPU results in place.
 
-## GPU follow-up
+## Comparing training runs
 
-The [RTX 3090 run](training/full30_20261227T132632042307Z/runtime.json) reached its best validation AP50–95 of **10.52%** at epoch 25. The best score after epoch 30 was 10.24%. [Early stopping](training/full30_20261227T132632042307Z/stop.csv) ended training at epoch 32. The [Mac baseline](training/baseline_20261227T092207786074Z/history.csv) retained the higher score of **14.62%** at 512 pixels and remains the source of the CPU test results.
+The [Mac baseline](training/baseline_20261227T092207786074Z/history.csv) stopped manually at epoch 10. Its validation AP50–95 was 14.62%. Compare the longer run's epoch 10 with its later epochs to study the effect of training duration on the same hardware. The Mac and GPU runs use different library versions and hardware.
 
-The [history](training/full30_20261227T132632042307Z/history.csv) and [curves](training/full30_20261227T132632042307Z/learning_curves.png) cover the completed 16-image run. A separate batch-two attempt stopped during epoch 10 and is excluded. The GPU run made 66 optimiser updates per epoch compared with 525 for the baseline. Both started from COCO weights. Hardware, precision, batch size and the number of updates differ, so this comparison cannot isolate the effect of any one change.
+A [separate trial with batches of 16](training/superseded/full30_20261227T132632042307Z/history.csv) used BF16 training and reached 10.52% validation AP50–95 at epoch 25. This trial had 66 optimiser updates per epoch and is excluded from selection. Its [curves](training/superseded/full30_20261227T132632042307Z/learning_curves.png) and measurements are retained for comparison.
 
 ## Review and selection
 

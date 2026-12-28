@@ -24,7 +24,7 @@
     "colour_jitter": 0.0
   },
   "full30": {
-    "batch_size": 16,
+    "batch_size": 2,
     "epochs": 50,
     "patience": 7,
     "optimizer": "SGD",
@@ -34,8 +34,8 @@
     "clip_grad_norm": 10.0,
     "base_sizes": [32, 64, 128, 256, 512],
     "colour_jitter": 0.0,
-    "eval_batch_size": 16,
-    "precision": "bf16"
+    "eval_batch_size": 2,
+    "precision": "fp32"
   },
   "colour": {
     "batch_size": 2,

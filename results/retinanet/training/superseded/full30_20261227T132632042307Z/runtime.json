@@ -20,5 +20,6 @@
   "val_ap50": 0.20592314928334937,
   "val_ap50_95": 0.10523449567479111,
   "checkpoint": "full30_20261227T132632042307Z.pt",
-  "sha256": "1586d7fae6a5930a3bbdef86cb9633fed9a5f3efcb8e35124da638ba0335c744"
+  "sha256": "1586d7fae6a5930a3bbdef86cb9633fed9a5f3efcb8e35124da638ba0335c744",
+  "checkpoint_retained": false
 }
