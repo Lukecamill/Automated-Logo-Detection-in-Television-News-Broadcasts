@@ -108,7 +108,11 @@ Codex checked the saved settings and training histories. Faster R-CNN had the sa
 
 The first plan for the follow-up run required all 30 epochs. Codex proposed “I’ll use seven epochs of patience, matching Kurt and Luke.” The revised [run guide](../results/retinanet/README.md) explains when training stops early, when it continues beyond epoch 30 and how to identify the best checkpoint.
 
-<!-- Add Nathan's own verification and any corrections after reviewing the notebook. -->
+**28 December 2026 · OpenAI Codex · Reviewing Jake’s training results**
+
+> i need to get it back as jake has ran our model then we must complete our part
+
+Codex retrieved Jake’s commits and reported “His batch-two run peaked at epoch 11 with 14.51% validation AP50–95, then stopped at epoch 18.” It checked both retained checkpoints against their saved histories, updated the [validation table](../results/retinanet/validation_selection.csv) and revised the notebook and report. The Mac model kept its lead on AP50–95 even though Jake’s model had higher AP50. Scoring the same saved CPU predictions again reproduced the original results. Codex also helped draft my reflection from my comments about training length and the group’s settings.
 
 ### Tristin Bezzina · RF-DETR
 
@@ -198,7 +202,11 @@ Overall, the project increased my confidence in using generative AI for academic
 
 ### Nathan Vella
 
-[Write your own reflection. What did you learn or find surprising? Which use helped most? Where did checking the output take more time than it saved? How has your view of AI in academic work changed?]
+I expected more epochs to help, but my 10-epoch model still edged ahead. Jake’s model improved between epochs 10 and 11 and scored higher on AP50. If we had looked only at that number, we would have picked his model. Mine scored slightly higher across the ten overlap thresholds we had agreed to use.
+
+I questioned the training settings and asked Codex to compare them with the group’s methods. The most useful part was seeing the settings side by side. I could see how our early stopping rule compared with the other models without going through each notebook from the start. The part that needed more checking was batch size. Jake had tried 16, but that run also used a different precision. If I had just compared the scores, I could easily have blamed the whole difference on batch size.
+
+For future university projects, I would use AI to help me find the relevant evidence faster. Before putting a claim in a report, I want to be able to point to the exact run and explain what changed.
 
 ### Tristin Bezzina
 

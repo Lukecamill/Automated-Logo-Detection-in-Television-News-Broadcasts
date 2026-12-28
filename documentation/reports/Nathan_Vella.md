@@ -18,17 +18,26 @@ The [analysis code](../../pipeline/retinanet_analysis.py) checks every frame. Ma
 
 I used TorchVision RetinaNet ResNet-50 FPN v2 with COCO_V1 weights. The feature pyramid looks for objects at five scales, useful because 2,282 of 2,849 training logos occupy less than 1% of a frame. The new classification layer predicts one logo score per starting box (anchor). Focal loss (alpha 0.25, gamma 2) gives less weight to easy background examples. Generalised IoU loss trains the model to adjust the box edges.
 
-The standard anchor sizes were 32, 64, 128, 256 and 512 pixels, with three scales and three aspect ratios at each level. Before training, 1,056 of 2,282 small logos overlapped an anchor at IoU ≥ 0.50. Halving the anchor sizes raised this to 1,755 but covered six fewer medium and one fewer large logo. This [geometry check](../../notebooks/2_RetinaNet_NathanVella.ipynb) measured starting boxes only. The trained model used standard anchors.
+The standard anchor sizes were 32, 64, 128, 256 and 512 pixels, with three scales and three aspect ratios at each level. Before training, 1,056 of 2,282 small logos overlapped an anchor at IoU ≥ 0.50. Halving the anchor sizes raised this to 1,755 but covered six fewer medium and one fewer large logo. This [geometry check](../../notebooks/2_RetinaNet_NathanVella.ipynb) measured starting boxes only. The trained model used standard anchors. A useful next experiment would train with smaller anchors while keeping the other settings fixed.
 
 The Mac baseline used Apple MPS, Python 3.12.12, PyTorch 2.15.0 and TorchVision 0.29.2. TorchVision normalised 512 × 512 RGB inputs. Training used 1,049 frames, seed 42, shuffled batches of two and no extra augmentation. With just two frames per batch, the model kept its pretrained batch-normalisation statistics. The last three ResNet stages, feature pyramid and detection heads were trainable. SGD used a constant learning rate of 0.001, momentum 0.9, weight decay 0.0005 and a gradient norm limit of 10. The small learning rate limited changes to pretrained features. [Settings](../../configs/detectors.json) · [Implementation](../../pipeline/retinanet.py)
 
-The Mac baseline allowed up to 30 epochs with early stopping after seven epochs without improvement. I [stopped the Mac run](../../results/retinanet/training/baseline_20261227T092207786074Z/stop.csv) after ten complete epochs. Between epochs 8 and 9, training loss fell from 0.273 to 0.238 while validation AP50–95 fell from 13.01% to 12.62%. The [best checkpoint](../../weights/retinanet/manifest.json) on the 300 validation frames was epoch 10, with AP50–95 of 14.62%, up from 9.17% at epoch 1. [Learning curves](../../results/retinanet/training/baseline_20261227T092207786074Z/learning_curves.png)
+I stopped the [Mac baseline](../../results/retinanet/training/baseline_20261227T092207786074Z/history.csv) after ten epochs. Jake ran a separate experiment from COCO on an [RTX 3090](../../results/retinanet/training/full30_20261227T131403194519Z/runtime.json). He resumed that run after epoch 9. Both runs used full precision and batches of two. We ranked checkpoints on the same 300 validation frames by AP50–95, which rewards accurate box placement across ten overlap thresholds.
 
-With the same epoch 10 weights, [validation at 512, 640 and 768 pixels](../../results/retinanet/validation_sizes.csv) gave AP50–95 of 14.62%, 14.56% and 14.01% in 46.8, 69.1 and 87.6 seconds respectively. I kept 512 pixels because it scored highest and ran fastest. The margin over 640 was just 0.06 percentage points in one run.
+| [Validation run](../../results/retinanet/validation_selection.csv) | Best epoch | Last epoch | AP50 | AP50–95 |
+| --- | ---: | ---: | ---: | ---: |
+| Mac baseline | 10 | 10 | 28.02% | **14.62%** |
+| RTX 3090 | 11 | 18 | **28.57%** | 14.51% |
 
-The planned [COCO restart](../../results/retinanet/README.md) can pass epoch 30. It stops after seven epochs without a higher validation AP50–95 or at epoch 50.
+**Did longer training help?** On the [RTX 3090](../../results/retinanet/training/full30_20261227T131403194519Z/history.csv), validation AP50–95 rose from 12.97% at epoch 10 to 14.51% at epoch 11. Training loss then fell from 0.205 to 0.130, but none of the next seven epochs beat that score. [Early stopping](../../results/retinanet/training/full30_20261227T131403194519Z/stop.csv) ended the run at epoch 18, well before the limit of 50.
+
+Jake's run had higher AP50. The Mac checkpoint won on AP50–95 by just 0.11 percentage points. One run per device with different software versions cannot establish a hardware advantage. A [separate batch-16 trial](../../results/retinanet/training/superseded/full30_20261227T132632042307Z/history.csv) peaked at 10.52% AP50–95. It also used BF16 precision and fewer updates per epoch, so we cannot isolate the effect of batch size.
+
+With the same [epoch 10 weights](../../weights/retinanet/manifest.json), [validation at 512, 640 and 768 pixels](../../results/retinanet/validation_sizes.csv) gave AP50–95 of 14.62%, 14.56% and 14.01% in 46.8, 69.1 and 87.6 seconds respectively. I kept 512 pixels because it scored highest and ran fastest.
 
 ## Test results and analytics
+
+We tested the baseline before Jake’s run. Validation alone selected the same weights and input size, so we reused the original test predictions.
 
 The [CPU evaluation](../../results/retinanet/evaluation/comparison_metrics.csv) used pycocotools 2.0.11 on all 150 grouped v3 test frames from 20 videos. AP50 uses IoU 0.50. AP50–95 averages ten IoU thresholds from 0.50 to 0.95. For the counts, each prediction needed confidence ≥ 0.25 and IoU ≥ 0.50 with an unused annotation.
 
