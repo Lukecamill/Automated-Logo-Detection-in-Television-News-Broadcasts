@@ -59,7 +59,9 @@ The training command writes to `full30_*` folders. It leaves the ten-epoch model
 
 ## Comparing training runs
 
-The [Mac baseline](training/baseline_20261227T092207786074Z/history.csv) stopped manually at epoch 10. Its validation AP50–95 was 14.62%. Compare the longer run's epoch 10 with its later epochs to study the effect of training duration on the same hardware. The Mac and GPU runs use different library versions and hardware.
+The [batch-two RTX 3090 run](training/full30_20261227T131403194519Z/runtime.json) resumed after epoch 9. On the same GPU, validation AP50–95 rose from 12.97% at epoch 10 to **14.51% at epoch 11**, a gain of 1.54 percentage points. The next seven checks did not exceed that score, so [training stopped at epoch 18](training/full30_20261227T131403194519Z/stop.csv). The [history](training/full30_20261227T131403194519Z/history.csv) and [curves](training/full30_20261227T131403194519Z/learning_curves.png) cover all 18 epochs.
+
+The [Mac baseline](training/baseline_20261227T092207786074Z/history.csv) scored **14.62%** at epoch 10 and remains active for the saved CPU evaluation. Both used batches of two at 512 pixels. Hardware and library versions differed, and the 0.11 percentage point gap is too small to establish an advantage for either device from a single run.
 
 A [separate trial with batches of 16](training/superseded/full30_20261227T132632042307Z/history.csv) used BF16 training and reached 10.52% validation AP50–95 at epoch 25. This trial had 66 optimiser updates per epoch and is excluded from selection. Its [curves](training/superseded/full30_20261227T132632042307Z/learning_curves.png) and measurements are retained for comparison.
 
