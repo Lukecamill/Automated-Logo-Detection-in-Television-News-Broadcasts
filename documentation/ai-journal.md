@@ -118,7 +118,11 @@ Codex checked the saved settings and training histories. Faster R-CNN had the sa
 
 The first plan for the follow-up run required all 30 epochs. Codex proposed “I’ll use seven epochs of patience, matching Kurt and Luke.” The revised [run guide](../results/retinanet/README.md) explains when training stops early, when it continues beyond epoch 30 and how to identify the best checkpoint.
 
-<!-- Add Nathan's own verification and any corrections after reviewing the notebook. -->
+**28 December 2026 · OpenAI Codex · Reviewing Jake’s training results**
+
+> i need to get it back as jake has ran our model then we must complete our part
+
+Codex retrieved Jake’s commits and reported “His batch-two run peaked at epoch 11 with 14.51% validation AP50–95, then stopped at epoch 18.” It checked both retained checkpoints against their saved histories, updated the [validation table](../results/retinanet/validation_selection.csv) and revised the notebook and report. The Mac model kept its lead on AP50–95 even though Jake’s model had higher AP50. Scoring the same saved CPU predictions again reproduced the original results. Codex also helped draft my reflection from my comments about training length and the group’s settings.
 
 ### Tristin Bezzina · RF-DETR & comparison between models
 
@@ -252,7 +256,13 @@ Overall, the project increased my confidence in using generative AI for academic
 
 ### Nathan Vella
 
-[Write your own reflection. What did you learn or find surprising? Which use helped most? Where did checking the output take more time than it saved? How has your view of AI in academic work changed?]
+Throughout this project, I found generative AI particularly useful when developing my understanding of the RetinaNet architecture and the reasoning behind different training parameters. It also helped me become more familiar with GitHub, particularly when working with branches and contributing to a shared repository without interfering with other group members' work.
+
+One aspect that surprised me was that training a model for more epochs did not necessarily result in better performance. I initially expected the longer training experiment on more powerful hardware to outperform the model trained on my MacBook Air. However, the original ten-epoch model achieved a slightly higher validation mAP50–95. This helped me understand the importance of early stopping, checkpoint selection and interpreting validation results.
+
+I also found it important to question the recommendations provided by AI. Throughout the implementation, I asked for the training parameters to be justified and compared with the approaches adopted by other group members. At times, the proposed solutions were more complex than necessary, requiring further clarification and simplification. Although this took additional time, it helped me develop a better understanding of the implementation.
+
+Overall, this project has made me more confident in using generative AI as a learning and development tool. I found it particularly useful for understanding unfamiliar concepts, troubleshooting and interpreting experimental results. However, I believe that its use in academic work requires critical thinking and independent verification, particularly when making decisions that influence experimental outcomes.
 
 ### Tristin Bezzina
 

@@ -100,9 +100,11 @@ class TensorTests(unittest.TestCase):
         manifest = read_json(rn.PATHS.weights / "manifest.json")
         published = [v for v in manifest["training"].values() if v["run"].startswith("baseline_")]
         self.assertIn(rn.signature(baseline), [v["signature"] for v in published])
-        cfg = training_config("retinanet", "full30")["config"]
-        self.assertEqual((cfg["batch_size"], cfg["eval_batch_size"], cfg["precision"]), (16, 16, "bf16"))
-        self.assertEqual(len(rn.loader([{}] * 1049, batch_size=cfg["batch_size"])), 66)
+        full = training_config("retinanet", "full30")
+        self.assertEqual(full["model"], baseline["model"])
+        self.assertEqual(full["config"], {**baseline["config"], "epochs": 50, "patience": 7})
+        self.assertEqual(full["model"]["batch_size"], 2)
+        self.assertEqual(len(rn.loader([{}] * 1049)), 525)
 
     def test_optimizer_reads_experiment_settings(self):
         import torch

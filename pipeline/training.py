@@ -19,9 +19,14 @@ def training_config(detector, experiment="baseline"):
     if "experiments" in settings:
         search = read_json(ROOT / settings["experiments"])
         config = search[experiment] if isinstance(search, dict) else search
-    if detector == "retinanet" and experiment == "baseline":
-        # Keep the published Mac identity when the search file repeats its defaults.
-        config = {k: v for k, v in config.items() if k not in settings or v != settings[k]}
+    if detector == "retinanet" and experiment in ("baseline", "full30"):
+        # Preserve the original checkpoint identities when defaults are explicit.
+        # The original full30 recipe included its own epoch limit and patience.
+        defaults = dict(settings, precision="fp32", eval_batch_size=config.get("batch_size", settings["batch_size"]))
+        if experiment == "full30":
+            defaults.pop("epochs")
+            defaults.pop("patience")
+        config = {k: v for k, v in config.items() if k not in defaults or v != defaults[k]}
     return dict(experiment=experiment, config=config, model=settings, seed=PROJECT["seed"],
                 data=DATA["manifest_sha256"], fingerprint=DATA["grouped_fingerprint"],
                 evaluation=EVAL)
