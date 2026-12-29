@@ -202,11 +202,13 @@ Overall, the project increased my confidence in using generative AI for academic
 
 ### Nathan Vella
 
-I expected more epochs to help, but my 10-epoch model still edged ahead. Jake’s model improved between epochs 10 and 11 and scored higher on AP50. If we had looked only at that number, we would have picked his model. Mine scored slightly higher across the ten overlap thresholds we had agreed to use.
+Throughout this project, I found generative AI particularly useful when developing my understanding of the RetinaNet architecture and the reasoning behind different training parameters. It also helped me become more familiar with GitHub, particularly when working with branches and contributing to a shared repository without interfering with other group members' work.
 
-I questioned the training settings and asked Codex to compare them with the group’s methods. The most useful part was seeing the settings side by side. I could see how our early stopping rule compared with the other models without going through each notebook from the start. The part that needed more checking was batch size. Jake had tried 16, but that run also used a different precision. If I had just compared the scores, I could easily have blamed the whole difference on batch size.
+One aspect that surprised me was that training a model for more epochs did not necessarily result in better performance. I initially expected the longer training experiment on more powerful hardware to outperform the model trained on my MacBook Air. However, the original ten-epoch model achieved a slightly higher validation mAP50–95. This helped me understand the importance of early stopping, checkpoint selection and interpreting validation results.
 
-For future university projects, I would use AI to help me find the relevant evidence faster. Before putting a claim in a report, I want to be able to point to the exact run and explain what changed.
+I also found it important to question the recommendations provided by AI. Throughout the implementation, I asked for the training parameters to be justified and compared with the approaches adopted by other group members. At times, the proposed solutions were more complex than necessary, requiring further clarification and simplification. Although this took additional time, it helped me develop a better understanding of the implementation.
+
+Overall, this project has made me more confident in using generative AI as a learning and development tool. I found it particularly useful for understanding unfamiliar concepts, troubleshooting and interpreting experimental results. However, I believe that its use in academic work requires critical thinking and independent verification, particularly when making decisions that influence experimental outcomes.
 
 ### Tristin Bezzina
 
