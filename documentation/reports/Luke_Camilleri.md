@@ -8,7 +8,7 @@ My allocated contribution covered 300 frames, dataset preparation and the YOLO d
 
 The review criteria were to identify missed qualifying logos, remove incorrectly included overlays, check that boxes fit the visible logo regions and retain reviewed frames without qualifying logos as background examples. Structural validation of an empty label file does not independently establish that a person reviewed the image; individual manual-review and participation records remain separate evidence.
 
-The final repository uses [LogoSpotter-G9 Version 3](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/dataset/3). The public class is currently named `LogoSpotter`, while the brief requests `Logo`. The local grouped YAML names class ID 0 `Logo`, but this does not correct the public project label. The public naming discrepancy remains a point to resolve with the team before submission.
+The final repository uses [LogoSpotter-G9 Version 3](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/dataset/3). The original export named class 0 `LogoSpotter`. We used `Logo` in the [grouped dataset](../../data/v3/data.yaml) from the start and later renamed the class in Roboflow to match the brief. The class ID and bounding boxes stayed the same.
 
 ### Duplicate handling and shared partitions
 

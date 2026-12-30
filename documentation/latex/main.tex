@@ -13,16 +13,16 @@
   pdftitle={Automated Logo Detection in Television News Broadcasts},
   pdfauthor={Luke Camilleri, Kurt Abela, Nathan Vella, Tristin Bezzina, Jake Desira}}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
+\setlength{\parskip}{4pt}
 \setlength{\emergencystretch}{2em}
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.12}
 \renewcommand{\refname}{References and List of Resources Used}
 \captionsetup{font=small,labelfont={bf,color=accent},labelsep=period}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\sffamily\bfseries\color{ink}LogoSpotter-G9}
 \fancyhead[R]{\small\sffamily\color{muted}ARI3129\quad / \quad Group 9}
-\fancyfoot[L]{\small\sffamily\color{muted}Technical report \enspace / \enspace Draft}
+\fancyfoot[L]{\small\sffamily\color{muted}Technical report}
 \fancyfoot[R]{\sffamily\bfseries\color{accent}\thepage}
 \renewcommand{\headrulewidth}{0.35pt}
 \titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\color{accent}\thesection}{0.65em}{}
@@ -46,8 +46,13 @@
   \ifdim\wd\figurebox>\linewidth\resizebox{\linewidth}{!}{\usebox{\figurebox}}\else\usebox{\figurebox}\fi}
 \graphicspath{{../reports/}{../../results/eda/}}
 \raggedbottom
+\clubpenalty=10000 \widowpenalty=10000
 
-\AddToHook{env/longtable/begin}{\small\setlength{\tabcolsep}{3pt}}
+\AddToHook{env/longtable/begin}{\footnotesize\setlength{\tabcolsep}{1.8pt}}
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\titlespacing*{\paragraph}{0pt}{5pt}{0.6em}
+\newcommand{\projectroot}{\href{https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts}{project repository}}
 \begin{document}
 \input{sections/introduction}
 \input{sections/background}

@@ -1,9 +1,8 @@
 \clearpage
 \section{Evaluation and Comparison of the Object Detectors}
 \subsection{Common scoring protocol}
-\byline{Nathan Vella}
 
-For each test frame, the evaluator accepts up to 300 candidates at confidence 0.001 or above in the $512\times512$ export coordinates. The suppression IoU is 0.70 where the backend supports it. The COCO evaluator~\cite{coco} uses up to 100 detections per frame to compute AP at IoU 0.50 and mean AP across IoU thresholds 0.50 to 0.95 in steps of 0.05.
+For each test frame, the evaluator accepts up to 300 candidates at confidence 0.001 or above in the $512\times512$ export coordinates. The suppression IoU is 0.70 where the backend supports it. The COCO evaluator~\cite{coco} ranks up to 100 detections per frame by confidence. Average precision (AP) summarises the precision--recall curve. AP$_{50}$ accepts an overlap of 0.50, while AP$_{75}$ requires 0.75. AP$_{50:95}$ averages AP over ten IoU thresholds from 0.50 to 0.95 in steps of 0.05.
 
 For counts, detections at confidence 0.25 or above are processed in descending score order. Each detection may match the highest-overlap unused target if IoU is at least 0.50. We pool true positives (TP), false positives (FP) and false negatives (FN) across all frames, including empty frames. The resulting micro-averaged measures are
 \[
@@ -13,30 +12,73 @@ For counts, detections at confidence 0.25 or above are processed in descending s
 \]
 \input{../../runs/latex/protocol}
 
-\subsection{Test results on CPU}
-We used CPU inference for the final comparison so that each contributor could repeat it without a dedicated GPU. \repo{results/yolo26/evaluation/comparison_metrics.csv}{YOLO26n}, \repo{results/faster_rcnn/evaluation/comparison_metrics.csv}{Faster R-CNN} and \repo{results/ssd/evaluation/comparison_metrics.csv}{SSD300} used their validation-selected checkpoints on the same 150 frames. GPU runs provide a supplementary check because small changes in confidence near 0.25 can change the counts.
+\subsection{How do the five detectors compare?}
+\byline{Tristin Bezzina · Comparative analysis}
+The \repo{notebooks/3_results_comparison.ipynb}{comparison notebook} verifies checkpoint identities, split membership and coverage before re-scoring each CPU export. All five models saw the same 150 test frames from 20 recordings. We use the shared evaluator throughout Table~\ref{tab:check}. Native training benchmarks use different scoring conventions.
 
 \begin{table}[H]
 \centering\small
-\caption{Test scores in percent and instance counts at the fixed operating point.}\label{tab:check}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\caption{CPU test performance on 467 annotated logos. Scores are percentages. Counts and F$_1$ use confidence 0.25 and IoU 0.50.}\label{tab:check}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
 \toprule
-Model & AP$_{50}$ & AP$_{50:95}$ & Precision & Recall & F$_1$ & TP & FP & FN \\
+Detector & AP$_{50}$ & AP$_{75}$ & AP$_{50:95}$ & Prec. & Recall & F$_1$ & TP & FP & FN \\
 \midrule
-YOLO26n & 34.38 & 19.00 & 44.22 & 36.83 & 40.19 & 172 & 217 & 295 \\
-Faster R-CNN & 27.81 & 14.54 & 22.88 & 46.68 & 30.70 & 218 & 735 & 249 \\
-SSD300 & 24.07 & 11.34 & 36.47 & 33.19 & 34.75 & 155 & 270 & 312 \\
+RF-DETR & 45.56 & 30.11 & \textbf{27.59} & 47.92 & 59.10 & \textbf{52.92} & 276 & 300 & 191 \\
+YOLO26n & 34.38 & 18.80 & 19.00 & 44.22 & 36.83 & 40.19 & 172 & 217 & 295 \\
+RetinaNet & 26.10 & 14.99 & 14.64 & 25.61 & 42.61 & 31.99 & 199 & 578 & 268 \\
+Faster R-CNN & 27.81 & 14.18 & 14.54 & 22.88 & 46.68 & 30.70 & 218 & 735 & 249 \\
+SSD300 & 24.07 & 9.99 & 11.34 & 36.47 & 33.19 & 34.75 & 155 & 270 & 312 \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-\subsection{What the frame counts reveal}
-The \repo{results/yolo26/evaluation/frame_analytics.csv}{YOLO26n frame records} show 25 false alarms across 19 of the 44 background frames. Thus 43.2\% of frames with empty labels would have triggered at least one logo alert. Of the 106 frames with logos, 66 had at least one true positive. Thus the model located a logo in 62.3\% of positive frames but recovered just 36.83\% of instances.
+RF-DETR led YOLO26n by 8.6 percentage points on AP$_{50:95}$. At the fixed threshold it found 104 more logos and generated 83 more false alarms. RetinaNet and Faster R-CNN differed by only 0.10 points on AP$_{50:95}$, yet Faster R-CNN matched 19 more logos at the cost of 157 more false positives. A small gap in AP can conceal a substantial difference in review workload.
 
-The \repo{results/yolo26/evaluation/detections.csv}{detection export} records one match in \texttt{img\_1005113c4731.jpg}. Its upper left corner was $(265.7,266.9)$ pixels and its width and height were $9.4$ and $19.2$ pixels at confidence 0.253. In the empty frame \texttt{img\_0cb2546d6370.jpg}, a box of size $16.6\times24.4$ at $(181.1,469.0)$ scored 0.666. A higher threshold that removes this false alarm also removes the correct detection.
+\subsection{Where do detections fail?}
+Two size measures answer different questions. The EDA groups boxes by area. A separate analysis rescales each frame to a common $300\times300$ reference grid and measures the shorter box side. This identifies thin wordmarks even when their area is relatively large. The 189 short-side examples and 390 small-area examples overlap, so their counts cannot be added.
+
+\begin{table}[H]
+\centering\small
+\caption{Matched instances at confidence 0.25 and IoU 0.50. The final column counts empty frames with at least one false alarm. Crowded frames contain six or more logos.}\label{tab:groups}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Detector & Area $<1\%$ & Short side $<10$ px & Crowded scenes & Empty alerts \\
+ & of 390 & of 189 & of 306 & of 44 \\
+\midrule
+RF-DETR & 220 & 90 & 183 & 21 \\
+YOLO26n & 143 & 47 & 110 & 19 \\
+RetinaNet & 165 & 63 & 127 & 20 \\
+Faster R-CNN & 179 & 68 & 148 & 26 \\
+SSD300 & 108 & 20 & 102 & 25 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Size and localisation.} RF-DETR found 90 of 189 narrow marks (47.6\%) and 186 of the other 278 (66.9\%). At IoU 0.75, only 64 narrow marks still matched. SSD300 found 20 narrow marks at IoU 0.50 and nine at 0.75. The \repo{results/comparison/recall_by_size.csv}{size breakdown} suggests that both recognition and precise box placement remain difficult. Only seven logos covered at least 5\% of a frame, limiting conclusions about large logos.
+
+\textbf{Crowded scenes.} Just 24 frames account for 306 of the 467 logos (65.5\%). In the \repo{results/comparison/example_counts.csv}{backdrop example}, SSD300 and RF-DETR each found 14 of 16 repeated marks without a false alarm. RetinaNet found one and produced 12 false alarms. On the hockey frame no model recovered more than one of 12 marks. The number of instances alone therefore provides a poor guide to the difficulty of an individual scene.
+
+\textbf{Missed candidates.} For 137 of RF-DETR's 191 misses, an exported candidate reached IoU 0.50 but fell below confidence 0.25. For the other 54 misses, no retained candidate reached the required overlap. The \repo{results/comparison/miss_diagnostics.csv}{diagnostic} can associate one candidate with multiple targets. Lowering the threshold would also admit false alarms, so the 137 cases cannot be counted as guaranteed extra detections.
+
+\textbf{How training choices relate to the results.} Increasing the input from 512 to 640 pixels helped RF-DETR recover more narrow marks on validation. SSD's 512-pixel variant recovered fewer than its augmented 300-pixel counterpart. Resizing changes the patch grid for RF-DETR and the default box grid for SSD. The two results give little support for a universal benefit from upscaling the same source frames.
+
+\textbf{Frame-level impact.} YOLO26n raised the fewest alerts on empty frames. Its 25 false detections affected 19 frames, compared with 32 detections across 21 frames for RF-DETR. The \repo{results/comparison/frame_strata.csv}{frame records} distinguish how often a reviewer would open an unnecessary frame from how many boxes they would inspect.
+
+\clearpage
+\subsection{The same scenes across five models}
+\byline{Tristin Bezzina · Frame comparison}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../../results/comparison/qualitative_comparison.png}
+\caption{Four grouped NGD test frames at confidence 0.25. The first column shows annotations. Cyan boxes are matches and red boxes are false positives. Counts above each image give matches, false alarms and misses.}\label{fig:scenes}
+\end{figure}
+
+All five detectors located the three press conference logos. Faster R-CNN also produced five extra detections, several around the same wall emblem. The \repo{results/comparison/example_counts.csv}{empty broadcast frame} tests a different distinction. SSD300, RetinaNet and RF-DETR each flagged a television graphic, while YOLO26n and Faster R-CNN returned no boxes. In both scenes, a reviewer needs to distinguish an actual physical appearance from a plausible extra detection.
+
+\subsection{Detector results and frame analytics}
+The following examples use the original frame identifiers. Coordinates refer to the $512\times512$ export, measured from the top left. The \repo{results/comparison/example_boxes.csv}{illustrated cases} complement the full-frame totals.
+
 \begingroup
 \floatplacement{figure}{H}
 \input{../../runs/latex/analytics}
 \par\endgroup
-\input{../../runs/latex/comparison}
-\clearpage

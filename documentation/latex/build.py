@@ -63,6 +63,10 @@ def prepare():
         path = REPORTS / (name.replace(" ", "_") + ".md")
         targets = [SHARED[key], "implementations", "analytics", "resources"]
         for target, body in zip(targets, sections(path), strict=True):
+            # The final comparison belongs to the group section. Leave provisional
+            # comparisons in the editable contributions only.
+            if target == "analytics":
+                body = re.sub(r"(?m)^\*\*Provisional comparison\.\*\*[^\n]*", "", body).strip()
             if body:
                 title = name
                 if target in {"implementations", "analytics"}:
@@ -86,10 +90,11 @@ def main():
                     "--outdir", str(BUILD), "main.tex"], cwd=HERE, check=True)
     log = (BUILD / "main.log").read_text(encoding="utf-8", errors="replace")
     pages = re.search(r"Output written on .*? \((\d+) pages?,", log)
-    if pages:
-        print(f"{pages[1]} pages (limit 20)")
-        if int(pages[1]) > 20:
-            raise SystemExit("Over the page limit. Review runs/latex/main.pdf.")
+    if not pages:
+        raise SystemExit("Could not verify the page count. Review runs/latex/main.log.")
+    print(f"{pages[1]} pages (limit 20)")
+    if int(pages[1]) > 20:
+        raise SystemExit("Over the page limit. Review runs/latex/main.pdf.")
     (BUILD / "main.pdf").replace(OUTPUT)
     print(OUTPUT.relative_to(ROOT))
 
