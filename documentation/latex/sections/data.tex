@@ -4,6 +4,8 @@
 \subsection{Which marks qualify?}
 The News Graphics Dataset supplied 1,500 frames. Each student manually annotated 300 in Roboflow~\cite{ngd}. We drew a tight box around each visible logo, including repeated marks. Partly occluded logos qualified if recognisable and at least about 10\% visible. We excluded plain text and overlays and marked frames without qualifying logos as null~\cite{brief}. We discussed ambiguous cases together. The AI journal records how we sought advice on specific marks.
 
+Kurt Abela manually annotated his allocated 300 frames in Roboflow, marked frames without qualifying logos as null, and took part in the mandatory in-class annotation session.
+
 Two C-Span frames at 00:26:30.322 were \repo{documentation/pipeline.md}{byte-identical}. The \href{https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/dataset/3}{v3 export} retains 1,499 distinct images stretched to $512\times512$ pixels. The v3 export named class 0 \texttt{LogoSpotter}. We used \texttt{Logo} in training and later renamed the Roboflow class to match. The ID and boxes stayed the same.
 
 \subsection{Grouping by source video}
