@@ -64,7 +64,7 @@ Use a separate virtual environment for each detector where package versions diff
 
 ## Notebooks
 
-[Exploratory analysis](notebooks/1_EDA.ipynb) · [Results comparison](notebooks/3_results_comparison.ipynb)
+[Shared exploratory data analysis (Kurt Abela, Person 2)](notebooks/1_EDA.ipynb) · [Results comparison](notebooks/3_results_comparison.ipynb)
 
 | Detector | Author | Notebook |
 | --- | --- | --- |
