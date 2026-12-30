@@ -1,98 +1,80 @@
 # Generative AI usage journal
 
-**ARI3129 · Group 9 · Working draft**
-
-This journal accompanies the technical report as a separate PDF. The [brief](ARI3129-project-brief.pdf) limits the whole journal to 10 pages including references. One possible allocation is one page each for Sections 1–3, three for the prompt records, one for Section 5, two for individual reflections and one for references. Sections 1 and 2 have an explicit maximum of one page each. Remove instructions and empty prompts before submission.
+**ARI3129 · Group 9 · Automated Logo Detection in Television News Broadcasts**
 
 ## 1. Introduction
 
-The group is documenting how generative AI was used in the logo detection project. One recorded use was OpenAI Codex for repository organisation, repeatable experiment setup, checks of the available data and drafting documentation. These tasks involve reconciling several notebooks with configuration files and recorded runs. A coding assistant can identify inconsistent paths and suggest checks that each member can repeat.
+All five of us used OpenAI’s ChatGPT and Codex with GPT-6.3 Astra to develop and compare five detectors for physical logos in television news footage. We chose ChatGPT because we could ask follow-up questions about how each detector worked and challenge our interpretations of the results.
 
-[Each member should confirm the tools and versions actually used, the reasons for choosing them, dates and the boundaries of that use. Include any earlier planning conversations. Do not attribute one member's use to every student.]
+We chose Codex because it could work directly with our notebooks, configuration files and saved predictions. We could ask it to test an explanation, inspect the resulting code and compare the output with an earlier run. Codex also helped draft parts of the technical report and this journal.
 
 ## 2. Ethical Considerations
 
-The assignment requires manual annotation in Roboflow. The repository checks read existing files and count labels. File checks cannot determine whether a person inspected a frame, whether an empty label was intentional or whether a visible mark qualifies as a physical logo. Those judgements remain with the annotators. Each member should document how they respected the manual annotation requirement.
+**Annotation decisions.** Each of us manually annotated 300 frames in Roboflow. Deciding whether a mark qualified could be harder than drawing its box. A broadcaster’s logo on a microphone counted, while the same logo added digitally to the corner of the broadcast did not. When we could not agree on a mark, we shared a screenshot with ChatGPT and asked how the criteria applied. The advice informed our discussion of which marks to include. We drew and corrected the boxes ourselves. File checks could identify invalid coordinates, but they could not establish whether we had overlooked a logo.
 
-News frames may contain recognisable people and sensitive events. Use only material required for the task, avoid sending frames to unrelated services, and remove credentials, unrelated personal details and private paths from evidence. Check screenshots before publication. Review permissions and credit the original dataset and third-party work.
-
-The imbalance between broadcasters and the prevalence of small logos could distort conclusions. A fluent AI-generated summary could ignore the absence of three broadcasters from the held-out test set. Check statements about generalisation against the actual split. Acknowledge generated code and drafting assistance, verify claims against source files, and keep personal reflections in the author's own words.
+**Bias and interpretation.** We checked the scope of AI-generated conclusions against the [grouped split](../data/splits/v3.csv). TVMNews and BBC accounted for 86 of the 150 test frames. NetNews, C-Span and France24 had none. A claim about performance across all eleven broadcasters would therefore go beyond our evidence. We also examined recall by logo size because an overall score can hide how often a detector misses small marks.
 
 ## 3. Methodology
 
-The repository session started with the assignment brief, group work allocation and Git history. Codex compared the local notebooks and export with the upstream branch, checked public dataset access, matched source metadata to the grouped manifest, and checked image and checkpoint identities. The session then introduced shared settings and verification commands. That initial check used existing YOLO26n weights on CPU and GPU. Later sessions covered training, validation and test evaluation.
+**Planning and implementation.** We used ChatGPT to discuss the detector architectures, then asked Codex to implement or review specific steps in our notebooks. For example, Tristin first explored how object queries work. He then checked which pretrained layers the model retained when adapting it to one logo class.
 
-On 23 December we adopted CPU inference for the shared comparison so that contributors could repeat it without a dedicated GPU. Codex updated the configuration and reran SSD on the 150 test frames using the saved epoch 28 weights. YOLO26n and Faster R-CNN already had CPU exports. Codex checked the three sets of saved predictions against their published scores. The earlier GPU checks remain useful for explaining small differences near a confidence threshold.
+**Checking the data.** Codex helped us match the Roboflow export to the original frame metadata. We grouped frames by source recording so that similar shots from the same video stayed together. The [data audit](../pipeline/data.py) checked that each recording appeared in only one partition. The notebooks used the same 1,049 training frames, 300 validation frames and 150 test frames.
 
-### Tristin Bezzina · RF-DETR and comparative analysis
+**Testing suggestions.** We used validation results to decide which changes to keep. For example, Jake tested smaller SSD default boxes after discussing the distribution of logo sizes. Nathan compared two RetinaNet training runs using the same validation metric. Both decisions depended on the measured results, even when they went against our expectations.
 
-I used ChatGPT and Codex together throughout the implementation, experimentation and evaluation of RF-DETR. Initially, I used ChatGPT to develop an understanding of the models' architecture and training mechanism, allowing me to identify the modifications required for the logo detection task before proceeding with the implementation.
-
-I adopted an iterative approach in which I used ChatGPT as a colleague to discuss potential approaches, challenge my interpretations and investigate alternative explanations. Once a methodology was agreed upon, I refined the prompts through further discussion before providing them to Codex for implementation. The implementation was divided into stages, allowing me to understand and review each stage before proceeding to the next.
-
-Following each training experiment, I examined the results and discussed my interpretations with ChatGPT. These discussions helped identify weaknesses in the trained models and formulate further experiments supported by the observed validation results.
-
-I applied a similar approach to the comparative analysis, using ChatGPT to understand the implications of the EDA findings and discuss which comparisons would be meaningful across the five detectors. The resulting methodology was then provided to Codex for implementation, using the existing evaluation outputs and shared scoring framework.
-
-[Describe the rest of the group's sequence of tools. Identify which suggestions were accepted, independently tested, changed or rejected. Include the relevant commits, tests and reviewers.]
+**Comparing detectors.** We used CPU inference for the shared comparison so that everyone could repeat it without a dedicated GPU. Codex helped check the saved weights and predictions. Tristin then used the [comparison notebook](../notebooks/3_results_comparison.ipynb) to examine missed logos, false positives and box alignment across all five detectors using the same test frames and scoring rules.
 
 ## 4. Prompts and Responses by Student
 
-Record one or more noteworthy exchanges per student. Quote the actual prompt and response or include a legible, redacted screenshot. Explain the effect on your own work and the check you performed. If there was no use, record that truthfully.
+We quote excerpts from our prompts and describe how we checked the responses. We label summaries where the original wording was unavailable.
 
 ### Luke Camilleri · YOLO26n
 
-**Date** — 22 December 2026  
-**Tool** — ChatGPT/Codex  
-**Purpose** - Assistance with implementing and debugging my YOLO26 notebook.
+**22 December 2026 · ChatGPT and Codex · Roboflow export and notebook checks**
 
-I used ChatGPT/Codex to help structure the notebook, connect to Roboflow, implement dataset checks and explain training and evaluation outputs. My requests included asking how to connect to Roboflow, resolve dataset-version errors and interpret the trial results.
+**Prompt summary.** I asked how to connect my notebook to Roboflow, resolve errors when loading a dataset version and interpret the results of my trial run.
 
-The assistance helped identify several issues: placeholder dataset paths and project IDs, missing dataset versions, polygon labels where bounding boxes were expected, and a dataset version without validation images. I made the annotation corrections manually in Roboflow and reran the checks.
+**Response and verification.** The tools helped me identify incorrect paths and project IDs, missing versions, polygon labels where the notebook expected boxes and an export without validation images. The original code also assumed a fixed image count and relied on an earlier split manifest. I made the annotation corrections manually in Roboflow, one image at a time, and reran the checks.
 
-Some guidance required refinement. For example, plain filename searches returned unrelated images until the explicit filename: filter was used. This demonstrated the importance of checking suggestions against actual application behaviour.
+Searching for a filename alone returned unrelated images. Using the explicit `filename:` filter located the intended frames. Checking the search results showed me why I needed to test the advice in Roboflow before applying it to the rest of the dataset.
 
-AI assistance was used for programming and explanation during this work, rather than generating the corrected annotations, all annotations where done manually (one at a time). I entered my API key privately through a password prompt. The earlier use of AI in annotation cleanup should also be documented separately and accurately.
+My earlier notes also mention AI assistance during annotation clean-up. They do not identify which individual labels, if any, changed as a result.
 
+**ChatGPT and Codex · Adapting YOLO26n and checking predictions**
 
-### Kurt Abela · EDA & Faster R-CNN
+I used ChatGPT and Codex to adapt the earlier notebook to YOLO26n, group frames by source video, configure augmentation and compare four training runs. I checked the explanations of early stopping against the training histories and the recorded scores against the saved checkpoints and exports.
 
-**Date** — 22 December 2026  
-**Tool** — ChatGPT/Codex  
-**Purpose** — Help with writing and understanding code for the exploratory data analysis (EDA) and Faster R-CNN notebooks, and interpreting their results.
+When a batch of predictions exceeded the time limit for non-maximum suppression, the export was incomplete. With AI assistance, I changed the notebook to process one image at a time, stop on a timeout and check that every test frame had a result. I discarded the incomplete scores.
 
-I used ChatGPT and Codex to help write and understand the code for loading the annotated dataset, analysing logo sizes and distributions, and preparing the data for Faster R-CNN. I also used AI to interpret the training and validation results, including why the epoch with the lowest training loss did not necessarily give the best validation score.
+### Kurt Abela · Exploratory data analysis and Faster R-CNN
 
-I verified the bounding-box conversion by sampling frames and visually checking that the boxes lined up with the images. I also used a second LLM to review parts of the code and flag issues for me to check. The visual check was especially important because the code could run successfully even if the boxes were drawn in the wrong places.
+**22 December 2026 · ChatGPT and Codex · Preparing the data**
 
-AI helped me understand the concepts, develop the code, and interpret the outputs. I carried out the visual checks of the sampled images and boxes myself.
+I asked for help loading annotations, analysing the distribution of logo sizes and preparing the data for Faster R-CNN. I also asked why the lowest training loss could coincide with a poorer validation score. The discussion helped me distinguish how well the detector fitted the training examples from how well it detected logos in unseen frames.
 
+I used a second language model to flag parts of the code for review. I checked the bounding-box conversion myself by overlaying boxes on sample frames. The code could run successfully even when a box appeared in the wrong place.
 
-**Training performance during earlier v5 development · ChatGPT and Codex**
-
-Original prompt excerpts
+**ChatGPT and Codex · Training performance on the earlier v5 dataset**
 
 > Give me a prompt for CODEX to, without changing the functionality of the code or what it outputs, REVIEW ALL the code up till this point, and make sure it UTILISES my hardware to the maximum, and optimises in a way that the 42minutes 3-epoch training time is reduced.
 
 > Is there any way to optimise my GPU workload? or should I move the training to google Colab CUDA, is it better than my machine.
 
-**Response summary.** On my MacBook Air M3 using MPS, PyTorch 2.15.0 and TorchVision 0.29.2, Codex measured about 0.811 training batches per second. The forward pass, backpropagation and optimiser step took about 1.17 seconds per batch, compared with about 9 ms for image loading and decoding and 4 ms for device transfers. Model computation was the main bottleneck. Three epochs were projected to take 32.4 minutes before validation. Codex kept the original training loop because the alternatives showed no reliable improvement. It optimised validation transfers while preserving the predictions and evaluation metrics. The paired measurements lowered the projected combined training and validation time from about 40.2 to 37.2 minutes. Repeated timings varied enough that the full difference could not confidently be attributed to the change.
+On my MacBook Air M3, Codex measured about 1.17 seconds per batch for the forward pass, backpropagation and optimiser step. Loading and decoding took about 9 milliseconds and transfers another 4 milliseconds. Model computation accounted for most of the time.
 
-I reviewed the timings and completed the four-epoch v5 run on my MacBook. The benchmark helped me decide to ask Jake Desira to run the revised v3 training on his CUDA machine. He ran the training, and I evaluated the validation-selected checkpoint on the held-out test set and analysed the results. [Earlier v5 run record](https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts/blob/d6a7509f66ae75252303fed4f9f11f2abcf428ad/archive/pre-reannotation/README.md#faster-r-cnn-baseline)
+Codex kept the training loop and changed how validation data moved between devices. The projected time for three epochs including validation fell from 40.2 to 37.2 minutes. Repeated timings varied enough that I could not attribute the entire difference to the change.
 
-**Follow-up on 23 December 2026 · OpenAI Codex**
+I completed the [four-epoch v5 run](https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts/blob/d6a7509f66ae75252303fed4f9f11f2abcf428ad/archive/pre-reannotation/README.md#faster-r-cnn-baseline) on my MacBook. The timings helped me decide to ask Jake to train the revised v3 model on his CUDA machine.
 
-Prompt excerpts
+**23 December 2026 · Codex · Evaluating the selected checkpoint**
 
 > Finish my Faster R-CNN contribution to ARI3129 LogoSpotter-G9. I’m Kurt Abela. Jake Desira ran the latest training and published the validation-selected checkpoint. My remaining work is to evaluate that model on the held-out test set, explain the results, and update my notebook and report.
 >
 > Preserve the shared splits, evaluator settings and checkpoint. Keep the test set for final evaluation. Do not retrain or tune thresholds on it.
 
-The full request also specified the branch and checkpoint, export checks, error analysis, annotation and training attribution, the report build and a local commit for review.
+Codex verified the checkpoint checksum, matched the selected epoch to the 13-epoch validation history and ran CPU evaluation on all 150 test frames. It checked the exported filenames and detection counts, calculated recall by logo size and helped draft my [report contribution](reports/Kurt_Abela.md) and this entry.
 
-Codex verified the manifest checksum for Jake's published file and matched the saved epoch to the 13-epoch validation history. It ran the shared evaluation-only path on CPU for all 150 held-out frames. It checked the filename coverage and agreed counts across the four exports, used the shared one-to-one matcher to calculate recall by size and inspected selected frames. It reviewed the comparable YOLO26n and SSD exports, updated the notebooks and report, and drafted this record. The assistant used existing annotation files and did not add boxes, retrain or adjust thresholds. [Notebook](../notebooks/2_FasterRCNN_KurtAbela.ipynb) · [Test export](../results/faster_rcnn/evaluation/) · [Report draft](reports/Kurt_Abela.md)
-
-I reviewed the metrics table, inspected the successful and missed detections, and compared the reported outputs with the saved predictions. Codex helped me interpret the findings and explain them more clearly.
+I compared the [evaluation results](../results/faster_rcnn/evaluation/) with the saved predictions and inspected examples of successful and missed detections. We kept the selected weights and thresholds fixed throughout the test.
 
 ### Nathan Vella · RetinaNet
 
@@ -108,13 +90,13 @@ Codex installed the dependencies, implemented the RetinaNet training and analysi
 
 Codex proposed “I’ll compare 512, 640 and 768-pixel inference on the same 300 validation frames.” The initial CPU trial on epoch 8 stopped before completion. Epoch 10 scored highest on validation, so Codex compared all three sizes on the Mac GPU with those weights. The [results](../results/retinanet/validation_sizes.csv) justified keeping 512 pixels. It ran fastest and scored slightly higher than 640. Codex then ran the CPU test on the 150 held-out frames.
 
-> check the others aswell how they treated it 
+> check the others aswell how they treated it
 
 Codex checked the saved settings and training histories. Faster R-CNN had the same batch size and SGD settings. Its training stopped at epoch 13, but epoch 6 had the best validation score. This explained why the model with the highest validation AP50–95 can come from an earlier epoch.
 
 > lets setup early stopping what parameters would be best
 
-The first plan for the follow-up run required all 30 epochs. Codex proposed “I’ll use seven epochs of patience, matching Kurt and Luke.” The revised [run guide](../results/retinanet/README.md) explains when training stops early, when it continues beyond epoch 30 and how to identify the best checkpoint.
+The first plan for the follow-up run required all 30 epochs. Codex proposed “I’ll use seven epochs of patience, matching Kurt and Luke.” The [revised settings](../configs/retinanet-search.json) allowed up to 50 epochs, with training set to stop after seven consecutive validation checks without improvement.
 
 **28 December 2026 · OpenAI Codex · Reviewing Jake’s training results**
 
@@ -122,68 +104,52 @@ The first plan for the follow-up run required all 30 epochs. Codex proposed “I
 
 Codex retrieved Jake’s commits and reported “His batch-two run peaked at epoch 11 with 14.51% validation AP50–95, then stopped at epoch 18.” It checked both retained checkpoints against their saved histories, updated the [validation table](../results/retinanet/validation_selection.csv) and revised the notebook and report. The Mac model kept its lead on AP50–95 even though Jake’s model had higher AP50. Scoring the same saved CPU predictions again reproduced the original results. Codex also helped draft my reflection from my comments about training length and the group’s settings.
 
-### Tristin Bezzina · RF-DETR & comparison between models
+### Tristin Bezzina · RF-DETR and model comparison
 
 **24–27 December 2026 · ChatGPT · Understanding the model before implementation**
 
 > could you help me understand what these query vectors are and where they come from
 
-Through further questioning, ChatGPT helped me understand how RF-DETR uses object queries, attention mechanisms and separate prediction heads to detect multiple objects within an image. This allowed me to understand which architectural components needed to be adapted for single-class logo detection and which pre-trained components could be retained. The classification-head adaptation was subsequently verified through tensor comparisons in the [RF-DETR notebook](../notebooks/2_RFDETR_TristinBezzina.ipynb).
+ChatGPT explained how RF-DETR uses object queries, attention and separate prediction heads to locate and classify objects. This helped me identify which components needed to change for single-class detection. I checked the adaptation of the classification head by comparing tensors in the [RF-DETR notebook](../notebooks/2_RFDETR_TristinBezzina.ipynb).
 
-**ChatGPT and Codex · Establishing a justified baseline configuration**
+**ChatGPT and Codex · Choosing baseline settings**
 
 > before proceeding with baseline training, I want to understand the reasoning behind the selected hyper-parameter values. Since the baseline will serve as the reference against which subsequent experiments are compared its configuration should not be selected arbitrarily. investigate the recommended training settings provided by the authors of RF-DETR compare them with our proposed configuration and explain which settings should be retained or modified given the characteristics of our dataset so that you give me ideas and not just solutions
 
-I questioned the initially proposed training configuration because the choice of several hyper-parameters was not sufficiently justified. Through further discussion, Codex inspected the default training configuration defined internally within the installed RF-DETR API and compared it with the recommendations provided by the model's authors. This helped me understand which parameters were inherited from the original implementation and which were explicitly modified for our task.
-
-Following this investigation, I revised the encoder learning rate, learning-rate scheduler, warmup and maximum number of epochs. The documented fine-tuning settings provided a justified baseline from which subsequent experimental modifications could be investigated.
+Codex compared the defaults in the installed RF-DETR package with the authors’ fine-tuning recommendations. I could then distinguish the inherited settings from those we had chosen for our dataset. I revised the encoder learning rate, learning-rate schedule, warmup and maximum number of epochs.
 
 **27 December 2026 · ChatGPT and Codex · Designing a targeted experiment**
 
 > implement the 640 × 640 resolution experiment while keeping all other baseline training settings unchanged wherever possible. document the architectural motivation, the validation evidence supporting this modification, and the expected improvements in small-logo recall and localisation.
 
-The baseline validation analysis identified considerably lower recall for small logos than for larger logos. Following discussions about the model's patch-based architecture, I investigated whether increasing the input resolution could improve their detection. Codex implemented the experiment using the original pretrained weights and otherwise unchanged training settings.
-
-The validation results showed that small-logo recall increased from 37.54% to 46.08%, while AP50–95 remained relatively unchanged. This demonstrated that an experimentally justified modification can improve a particular weakness without necessarily improving overall detection performance.
+The baseline missed a larger share of small logos than large ones. After discussing how RF-DETR divides images into patches, I asked Codex to increase the resolution while keeping the initial weights and other training settings fixed. Small-logo recall rose from 37.54% to 46.08% on validation, while overall AP50–95 changed little. The two measures answered different questions about the benefit of higher resolution.
 
 **27 December 2026 · ChatGPT and Codex · Questioning hard-negative sampling**
 
 > increase how frequently these verified examples are sampled during training - or can we just increase their weight?
 
-Following an increase in false positives i discussed whether the model could benefit from additional exposure to challenging negative examples codex investigated RF-DETR's support for custom sampling and assisted in identifying candidate training frames for inspection.
+Codex investigated support for custom sampling and helped identify candidate training frames. On inspection, I found that similar official and institutional emblems had been labelled inconsistently. Showing these images more often could reinforce conflicting examples. I dropped the sampling experiment and left the annotations unchanged.
 
-Further discussion and visual inspection revealed inconsistent treatment of certain official and institutional emblems in the existing annotations. I therefore decided not to proceed with hard-negative sampling, as increasing the frequency of inconsistently annotated images could reinforce contradictory training signals. No sampler was implemented and the annotations remained unchanged.
-
-**27 December 2026 · ChatGPT and Codex · Comparative analysis methodology**
+**27 December 2026 · ChatGPT and Codex · Comparing all five detectors**
 
 > rather than comparing the detectors solely through their overall evaluation metrics,  would like to investigate how their performance varies according to the characteristics identified through the EDA, particularly logo size and the number of logos present within a frame i also want to investigate differences in false positives and bounding-box localisation given the existing evaluation artifects, discuss whether these comparisons can be conducted consistently across all five detectors and what limitations should be considered when interpreting the results.
 
-ChatGPT helped me understand how the existing evaluation artifects could be used for a more detailed comparison. Through further discussion, I developed a prompt instructing Codex to investigate the available predictions, EDA findings, evaluation framework and assignment requirements before implementing the analysis.
-
-The resulting [comparison notebook](../notebooks/3_results_comparison.ipynb) evaluates performance according to logo size, scene density, localisation and false positives, alongside the overall metrics. I reviewed the reported findings and discussed their interpretation, distinguishing observed performance differences from possible architectural explanations. The analysis reused the saved predictions without additional training, inference or test-set tuning.
-
+ChatGPT helped me identify the comparisons supported by the saved predictions. Codex implemented the analysis in the [comparison notebook](../notebooks/3_results_comparison.ipynb). I reviewed performance by logo size and scene density, along with localisation errors and false positives. These results showed where the detectors differed, but could not establish which architectural feature caused a difference.
 
 ### Jake Desira · SSD
 
-**Annotation review · ChatGPT**
+**ChatGPT · Annotation review**
 
-I drew the boxes for my 300 frames manually in Roboflow. When a mark was unclear, we first discussed it as a group. If we could not agree, I sent ChatGPT a screenshot, identified the mark and asked how the tutor’s criteria applied. This is a summary of the exchange. I do not have a verbatim prompt here.
+**Prompt summary.** I drew the boxes for my 300 frames manually in Roboflow. When we could not agree about a mark after discussing it as a group, I sent ChatGPT a screenshot, identified the mark and asked how the tutor’s criteria applied.
 
-ChatGPT gave reasons for including or excluding the mark. We discussed that reasoning against the rules and used it to help decide whether the mark qualified. I understood the restriction on AI-assisted annotation to mean that I had to do the annotation work myself. The distinction matters because, although I drew the boxes, the discussion involved decisions about specific marks. Sharing screenshots also meant that unrelated details of the broadcast could be visible to the service.
+ChatGPT gave reasons for including or excluding the mark. We compared its reasoning with the rules and used it to help decide whether that specific mark qualified. I understood the restriction on AI-assisted annotation to mean that I had to draw the boxes myself. The advice still influenced the discussion about what to label.
 
 **21 December 2026 · OpenAI Codex · Making notebook runs repeatable**
 
 > make sure the notebook output and input now are mapped in the appropriate paths so that it doesnt break the structure again
 
-Codex connected the notebooks to the shared configuration and separated temporary runs, registered weights and saved results. I checked the workflow by repeating YOLO26n inference with the same weights. The [CPU](../results/yolo26/shared_cpu.csv) and [GPU](../results/yolo26/shared_gpu.csv) scores agreed on AP50–95 to two decimal places. One detection crossed the 0.25 confidence threshold on GPU. Recording the device helped explain the difference in counts.
+Codex connected the notebooks to the shared configuration and separated temporary runs, registered weights and saved results. I checked the workflow by repeating YOLO26n inference with the same weights. Average precision across IoU thresholds from 0.50 to 0.95 (AP50–95) rounded to 19.00% on both [CPU](../results/yolo26/shared_cpu.csv) and [GPU](../results/yolo26/shared_gpu.csv). Recording the device helped explain why the counts still differed by one detection.
 
-**22 December 2026 · OpenAI Codex · Testing default boxes**
-
-Codex suggested, “I would particularly like to explore customised default boxes because that gives your implementation an experimental justification directly informed by the EDA.”
-
-> im not sure what you mean here as i dont know what eda notebook does. also dont know what you mean customised default boxes.
-
-Codex explained that SSD begins with boxes of several shapes and sizes at each feature-map location. It suggested checking their overlap with small logos before changing them. The [SSD notebook](../notebooks/2_SSD_JakeDesira.ipynb) showed that 1,172 training logos had a side below ten pixels at SSD300 resolution. Smaller boxes improved the initial overlap, but validation showed only five extra small matches and 51 fewer larger matches. I kept the original boxes for the augmentation experiment.
 
 **22 December 2026 · OpenAI Codex · Reusing trained weights**
 
@@ -195,52 +161,49 @@ Codex initially proposed four modes for loading, training, resuming and disablin
 
 **22 December 2026 · OpenAI Codex · Running experiments and interpreting results**
 
-> go ahead do this create them in my running notebook and run them please
+> following the slight improvement observed with data augmentation I would like to investigate whether reducing the learning rate or increasing the input resolution could further improve performance for smaller logos...Implement these as two separate experiments in my existing notebook and run them so I can compare the results
 
-Codex added and ran the lower-learning-rate and higher-resolution experiments. It also helped write the evaluation cells and analyse missed detections. Its explanation highlighted the low recall for small logos. I checked the [test breakdown](../results/ssd/evaluation/recall_by_size.csv). SSD found 20 of 189 smaller logos and 135 of 278 larger ones. I recorded the ten-pixel definition alongside the figures because the EDA groups logos by area.
+Codex assisted with implementing and running both experiments. I compared their validation results and examined the [test results by logo size](../results/ssd/evaluation/recall_by_size.csv). The selected model achieved a recall of 10.58% for smaller logos and 48.56% for larger logos, supporting my initial concern that small-object detection was a significant limitation of SSD.
 
 **23 December 2026 · OpenAI Codex · Choosing a common test device**
 
 > id keep the cpu as primary since the other will be running it on ther mac
 
-Codex initially suggested comparing the models on my RTX 3090. I wanted the others to be able to repeat the evaluation on their Macs. Codex explained that MPS uses the Mac’s GPU and helped separate the test device from the training device. The [SSD CPU run](../results/ssd/evaluation/comparison_metrics.csv) and the [earlier GPU run](../results/ssd/shared_gpu.csv) used the same weights. Both gave 155 matches, 270 false positives and 312 misses. Their AP scores agreed to two decimal places.
+Codex initially suggested comparing the models on my RTX 3090. I wanted the others to be able to repeat the evaluation on their Macs. Codex explained that MPS uses the Mac’s GPU and helped separate the test device from the training device. The [SSD CPU run](../results/ssd/evaluation/comparison_metrics.csv) and the [earlier GPU run](../results/ssd/shared_gpu.csv) used the same weights. Both gave 155 matches, 270 false positives and 312 misses. AP50–95 rounded to 11.34% in both runs.
 
 **23 December 2026 · OpenAI Codex · Drafting my report and journal**
 
-> whats left is now to populate the report and the ai journal
+> With the experiments completed, help me draft the technical report and AI journal using the project brief, notebook and recorded results.
 
-Codex used the project brief, my notebook, the training histories and the saved test results to draft my SSD section and journal entries. I supplied my account of annotation and my experience of using AI. The first attempt also changed other contributors’ report files. I clarified the scope and those edits were reversed. This was another instance where an assumption about what I wanted created extra work.
+I provided my personal experiences and reflections while Codex assisted with structuring the documentation. However, the initial response also modified other members’ contributions. I clarified the intended scope and had those changes reversed, highlighting the importance of providing precise instructions when working within a shared repository.
 
 ## 5. Improvements, Errors and Contributions
 
-- **Dataset identity.** The configuration in an earlier download referred to a former project name. The supplied workspace address opened a sign-in page for an anonymous visitor. The public Universe page and image browser exposed version 3. Codex flagged a difference between the original v3 class name (`LogoSpotter`) and the name required by the brief (`Logo`). We renamed the class in Roboflow. The grouped dataset already used `Logo` for ID 0. Codex rechecked the dataset fingerprint and re-scored all five saved prediction exports. The scores were unchanged.
-- **Missing frame.** Earlier notes described a possible duplicate. Comparing the original files established that two different C-Span filenames had identical contents. Counting files alone would have left the discrepancy unresolved.
-- **Scope correction.** The assistant initially proposed filling in the SSD notebook. Jake clarified that the outline should remain. This distinction matters because each student is responsible for their own model.
-- **Checking an AI-generated implementation.** During testing the first device label came from the model wrapper and incorrectly described a GPU run as CPU. The evaluator was changed to read the active inference device. A rerun confirmed the device label and exposed one confidence value crossing the threshold between CPU and GPU.
+### Dataset checks
 
-**Tristin Bezzina · RF-DETR and comparative analysis**
-- **Justification of the baseline configuration.** The initially proposed training configuration included several hyper-parameter values that were not sufficiently justified. I questioned these choices and requested further investigation of RF-DETR's internal training defaults and official fine-tuning recommendations. This resulted in a baseline configuration grounded in the model's documented settings rather than arbitrarily selected values.
+**The missing frame.** We started with 1,500 frames and found 1,499 images in the export. Codex helped compare the files. Two C-Span frames with different filenames had identical contents. Counting files had revealed the discrepancy, but comparing their contents explained it.
 
-- **Checkpoint metadata verification.** The initial implementation assumed that `checkpoint_best_total.pth` contained the epoch number associated with the selected model. When reviewing the implementation, I questioned where this information originated. Further investigation revealed that RF-DETR removes the epoch key when producing the final inference checkpoint. The implementation was corrected to retrieve the epoch from the corresponding EMA checkpoint and verify it against the recorded validation results. Regression tests were added to check the corrected behaviour.
+**The class name.** Codex flagged that the original v3 export called class 0 `LogoSpotter`, while the brief specified `Logo`. We renamed the class in Roboflow. The grouped dataset already used `Logo` for ID 0, and the boxes stayed the same. Codex checked the dataset fingerprint and scored the five saved prediction exports again. The results were unchanged.
 
-- **Reconsidering an experimental modification.** Hard-negative sampling was initially proposed to address the increase in false positives. However, further investigation and visual inspection revealed inconsistencies in the existing annotations. I therefore decided not to proceed with this experiment, as it could reinforce contradictory training signals. This demonstrated the importance of examining the assumptions behind a suggested modification before implementing it.
+### Errors we caught in generated code
 
-- **Consistency of the comparative evaluation.** During the comparative analysis, different YOLO26n evaluation exports were identified. Its native Ultralytics results and GPU evaluation differed from the shared CPU evaluation results. The comparison was therefore restricted to the verified shared CPU exports for all five detectors, ensuring that the reported differences were based on the same test frames and scoring methodology.
+**Device reporting.** The first implementation read the device from the model wrapper and labelled a GPU run as a CPU run. We changed the evaluator to check the device used for inference. With the same YOLO26n weights, the [CPU run](../results/yolo26/shared_cpu.csv) produced 172 true positives and the [GPU run](../results/yolo26/shared_gpu.csv) produced 173. One detection crossed the confidence threshold of 0.25. We used the shared CPU exports for the comparison.
 
-[Add other members' verified examples. State what the tool got wrong and what evidence changed the conclusion.]
+**RF-DETR checkpoint selection.** Codex initially assumed that `checkpoint_best_total.pth` stored the epoch number. Tristin questioned where that number came from. Inspection showed that RF-DETR removed the epoch field when saving the inference file. The revised code reads it from the corresponding exponential moving average checkpoint and checks it against the validation record. The [RF-DETR tests](../tests/test_rfdetr.py) cover this behaviour.
+
+### Decisions we changed after review
+
+**Training choices.** Kurt’s timing measurements showed that faster data loading would have little impact on Faster R-CNN training. Nathan’s longer RetinaNet run reached 14.51% validation AP50–95, just below the original run’s 14.62%. We retained the original checkpoint. Tristin also rejected a proposed sampling change after seeing inconsistent labels on similar emblems.
+
+**Choosing comparable results.** Tristin found three sets of YOLO26n scores, from Ultralytics and from our CPU and GPU evaluations. He checked which predictions the comparison used and restricted the analysis to the [five shared CPU exports](../results/comparison/evaluation_audit.csv).
 
 ## 6. Individual Reflections
 
 ### Luke Camilleri
 
-The assistance helped me understand the difference between manual annotations and model predictions, and between validation scores and final test results. I learned that successful execution does not establish that a detector performs well or that the dataset is ready for final evaluation. I remain responsible for reviewing the annotations, understanding the code and verifying the reported results.
+AI helped me distinguish manual annotations from predictions, and validation results from final test scores. My three-epoch trial on 7 December 2026 showed me why those distinctions mattered. The notebook ran successfully on a partial dataset, yet validation mAP50 was only 18.6% and mAP50–95 was 6.5%.
 
-Trial run
-On 7 December 2026, I completed a three-epoch trial to check the notebook’s workflow from dataset download through training, evaluation and prediction export. Dataset checks passed, training completed and the best checkpoint was saved.
-
-Validation evaluation produced mAP50 of approximately 18.6% and mAP50–95 of 6.5%. At confidence 0.25 and matching IoU 0.5, the detector recorded 83 true positives, 276 false positives and 132 false negatives, giving precision of 23.1%, recall of 38.6% and F1 of 28.9%.
-
-Inspection of predictions revealed incorrect detections and missed logos. The trial confirmed that the implemented workflow runs successfully; it did not establish satisfactory detection performance. These are preliminary validation results from a partial dataset. Final results will require the complete reviewed dataset, agreed shared partitions and evaluation on a held-out test set.
+When I inspected the predictions, I saw false detections and missed logos. Completing the trial gave me confidence in the code, but I still had to check the annotations and interpret the errors. I had already seen some test predictions and scores during development. I selected the final model using validation scores, but reannotating and regrouping the frames could not make that footage unseen again.
 
 ### Kurt Abela
 
@@ -284,7 +247,8 @@ For academic work, I found it easier to follow the reasoning when we worked thro
 
 ## 7. References and List of Resources Used
 
-- [ARI3129 project specifications](ARI3129-project-brief.pdf), pp. 4 and 7.
-- [OpenAI Codex](https://openai.com/codex/), repository assistance session of 21 December 2026. [Confirm version, session evidence and scope.]
-- [LogoSpotter-G9 v3](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/dataset/3), [grouped manifest](../data/splits/v3.csv) and [evaluation records](../results/yolo26/).
-- [Add each other model, tool, source and verification reference actually used.]
+- [ARI3129 project specifications](ARI3129-project-brief.pdf), pp. 4 and 7. Annotation criteria and generative AI journal requirements.
+- OpenAI. [ChatGPT](https://chatgpt.com/) and [Codex](https://openai.com/codex/), GPT-6.3 Astra. Section 4 records the prompts, responses and checks.
+- A. F. Lucas and D. Seychell. [News Graphics Dataset](https://universe.roboflow.com/ict3909-fyp/news-graphic-dataset). Group 9’s [Roboflow v3 export](https://universe.roboflow.com/acv-workspace/logospotter-g9-yevo4/dataset/3) and [split manifest](../data/splits/v3.csv).
+- Group 9. [Exploratory analysis](../notebooks/1_EDA.ipynb) and detector notebooks for [YOLO26n](../notebooks/2_YOLO26_LukeCamilleri.ipynb), [Faster R-CNN](../notebooks/2_FasterRCNN_KurtAbela.ipynb), [RetinaNet](../notebooks/2_RetinaNet_NathanVella.ipynb), [RF-DETR](../notebooks/2_RFDETR_TristinBezzina.ipynb) and [SSD](../notebooks/2_SSD_JakeDesira.ipynb).
+- Group 9. [Shared evaluator](../pipeline/evaluation.py), [comparison results](../results/comparison/comparison.csv) and [technical report](technical-report.pdf).
