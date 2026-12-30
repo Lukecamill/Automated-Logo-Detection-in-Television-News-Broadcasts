@@ -55,4 +55,4 @@ Two football frames each had 21 annotations, mostly on closely spaced boards. Th
 ## References and figures
 
 - The detector follows Ren et al.'s Faster R-CNN and uses feature pyramids from Lin et al. [Faster R-CNN](https://arxiv.org/abs/1506.01497) · [Feature Pyramid Networks](https://arxiv.org/abs/1612.03144) · [TorchVision model](https://docs.pytorch.org/vision/main/models/generated/torchvision.models.detection.fasterrcnn_resnet50_fpn.html)
-- Kurt's journal records sampled bounding-box checks and AI assistance with the code and write-up. [AI journal](../ai-journal.md#kurt-abela--eda--faster-r-cnn)
+- Kurt's journal records sampled bounding-box checks and AI assistance with the code and write-up. [AI journal](../ai-journal.md#kurt-abela--exploratory-data-analysis-and-faster-r-cnn)
