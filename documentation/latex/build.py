@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 REPORTS = HERE.parent / "reports"
 BUILD = ROOT / "runs" / "latex"
-OUTPUT = HERE / "technical-report.pdf"
+OUTPUT = HERE.parent / "technical-report.pdf"
 HEADINGS = (
     "Shared contribution", "Detector implementation",
     "Test results and analytics", "References and figures",

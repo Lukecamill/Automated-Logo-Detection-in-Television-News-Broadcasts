@@ -17,8 +17,9 @@ class ReportTests(unittest.TestCase):
             self.assertEqual(len(build.sections(path)), 4)
         self.assertTrue((build.HERE / "main.tex").is_file())
 
-    def test_one_report_beside_latex_source(self):
-        self.assertEqual(build.OUTPUT, build.HERE / "technical-report.pdf")
+    def test_one_report_in_documentation(self):
+        self.assertEqual(build.OUTPUT, build.ROOT / "documentation" / "technical-report.pdf")
+        self.assertEqual(list(build.OUTPUT.parent.rglob("technical-report.pdf")), [build.OUTPUT])
         with build.OUTPUT.open("rb") as stream:
             self.assertEqual(stream.read(5), b"%PDF-")
         self.assertFalse(build.BUILD.is_relative_to(build.HERE))

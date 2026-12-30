@@ -1,6 +1,6 @@
 # Individual contributions
 
-**[Read the final technical report (PDF)](../latex/technical-report.pdf)**
+**[Read the final technical report (PDF)](../technical-report.pdf)**
 
 The PDF is Group 9’s report for assessment. It brings together the dataset analysis, all five detector implementations, the shared evaluation and the group’s conclusions.
 

@@ -2,7 +2,7 @@
 
 **Automated Logo Detection in Television News Broadcasts · ARI3129 · Group 9**
 
-**[Read the final technical report (PDF)](documentation/latex/technical-report.pdf)** · [Individual contributions](documentation/reports/) · [AI usage journal](documentation/ai-journal.md)
+**[Read the final technical report (PDF)](documentation/technical-report.pdf)** · [Individual contributions](documentation/reports/) · [AI usage journal](documentation/ai-journal.md)
 
 This project locates physical logos on products, signs, clothing, vehicles and other objects in news footage. It uses a single class, `Logo`. Digitally added channel marks, headlines, tickers and watermarks are excluded.
 
@@ -12,7 +12,7 @@ The repository contains 1,500 original News Graphics Dataset (NGD) frames, their
 
 ## Quick start
 
-> **Storage before cloning.** The checked-out files total about 1.59 GB, including 1.30 GB in [weights/](weights/). The first `python -m pipeline check` adds about 840 MB by extracting checkpoints alongside their archives. Allow additional space for Git history, Python environments and training runs. You can [read the report](documentation/latex/technical-report.pdf) and [view the results](results/comparison/) directly on GitHub without cloning.
+> **Storage before cloning.** The checked-out files total about 1.59 GB, including 1.30 GB in [weights/](weights/). The first `python -m pipeline check` adds about 840 MB by extracting checkpoints alongside their archives. Allow additional space for Git history, Python environments and training runs. You can [read the report](documentation/technical-report.pdf) and [view the results](results/comparison/) directly on GitHub without cloning.
 
 Use Python 3.12 and Git. On Windows choose a short checkout path to accommodate the exported filenames.
 
@@ -86,8 +86,8 @@ Use a separate virtual environment for each detector where package versions diff
 | [weights/](weights/) | One folder and checksum manifest per detector |
 | [results/](results/) | [EDA](results/eda/), one folder per detector for training summaries and evaluation exports, and [comparison](results/comparison/) |
 | `runs/` | Ignored local experiments, downloads, resumable checkpoints and prediction previews |
-| [documentation/reports/](documentation/reports/) and [documentation/latex/](documentation/latex/) | Individual contributions, [final technical report (PDF)](documentation/latex/technical-report.pdf) and [LaTeX build instructions](documentation/pipeline.md#technical-report) |
-| [documentation/](documentation/) | [Project specification](documentation/ARI3129-project-brief.pdf), [technical report (PDF)](documentation/latex/technical-report.pdf), [AI journal](documentation/ai-journal.md) and [pipeline guide](documentation/pipeline.md) |
+| [documentation/reports/](documentation/reports/) and [documentation/latex/](documentation/latex/) | Individual contributions, LaTeX source and [build instructions](documentation/pipeline.md#technical-report) |
+| [documentation/](documentation/) | [Project specification](documentation/ARI3129-project-brief.pdf), [technical report (PDF)](documentation/technical-report.pdf), [AI journal](documentation/ai-journal.md) and [pipeline guide](documentation/pipeline.md) |
 
 ## Data attribution
 

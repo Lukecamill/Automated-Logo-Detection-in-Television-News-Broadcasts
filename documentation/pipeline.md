@@ -122,7 +122,7 @@ The earlier YOLO11 and Faster R-CNN runs used different annotations and are excl
 
 ## Technical report
 
-[Read the report (PDF)](latex/technical-report.pdf) · [LaTeX source](latex/main.tex) · [Shared sections](latex/sections/) · [Separate AI journal](ai-journal.md)
+[Read the report (PDF)](technical-report.pdf) · [LaTeX source](latex/main.tex) · [Shared sections](latex/sections/) · [Separate AI journal](ai-journal.md)
 
 | Author | Editable Markdown | Shared section |
 | --- | --- | --- |
@@ -142,4 +142,4 @@ Use Python 3.12 with [Pandoc](https://pandoc.org/installing.html) and [Tectonic]
 python documentation/latex/build.py
 ```
 
-The build replaces the single report in `documentation/latex/technical-report.pdf` after checking the 20-page limit. Intermediate files stay in `runs/latex/`. Use `--prepare-only` to regenerate the Markdown fragments for a separate TeX run. The AI journal has its own 10-page limit.
+The build replaces the single report in `documentation/technical-report.pdf` after checking the 20-page limit. Intermediate files stay in `runs/latex/`. Use `--prepare-only` to regenerate the Markdown fragments for a separate TeX run. The AI journal has its own 10-page limit.
