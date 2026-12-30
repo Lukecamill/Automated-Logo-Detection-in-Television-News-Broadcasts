@@ -4,7 +4,9 @@ import io
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from hashlib import sha256
+from importlib.util import find_spec
 from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -12,7 +14,7 @@ from zipfile import ZipFile
 from pipeline import DATA, MODELS, ROOT
 from pipeline.checkpoints import checkpoint, fetch, register
 from pipeline.data import boxes_from_label, validate_rows
-from pipeline.evaluation import match, validate_predictions
+from pipeline.evaluation import coco_ap, coco_ap_metrics, match, validate_predictions
 
 
 class SplitTests(unittest.TestCase):
@@ -128,6 +130,21 @@ class CheckpointTests(unittest.TestCase):
 
 
 class ScoringTests(unittest.TestCase):
+    @unittest.skipUnless(find_spec("pycocotools"), "Requires the shared scoring environment")
+    def test_stricter_overlap_and_legacy_validation_scores(self):
+        truth = {"frame": [[0, 0, 10, 10]]}
+        frames = {"frame": [[0, 0, 7, 10, 0.9]]}  # IoU 0.70
+        with redirect_stdout(io.StringIO()):
+            scores = coco_ap_metrics(truth, frames)
+            legacy = coco_ap(truth, frames)
+            empty = coco_ap_metrics(truth, {"frame": []})
+        self.assertAlmostEqual(scores["AP50"], 1.0)
+        self.assertEqual(scores["AP75"], 0.0)
+        self.assertAlmostEqual(scores["AP50_95"], 0.5)
+        self.assertEqual(legacy, (scores["AP50"], scores["AP50_95"]))
+        self.assertEqual(empty, dict(AP50=0.0, AP75=0.0, AP50_95=0.0))
+
+
     def test_one_match_per_target(self):
         truth = [[0, 0, 10, 10]]
         boxes = [[0, 0, 10, 10, .8], [0, 0, 9, 10, .9]]

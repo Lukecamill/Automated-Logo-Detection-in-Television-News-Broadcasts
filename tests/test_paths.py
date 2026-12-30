@@ -105,7 +105,7 @@ class NotebookPathTests(unittest.TestCase):
                 patch("pipeline.evaluation.provenance", side_effect=lambda key: dict(
                     detector=key, manifest_sha256="split", weights_sha256="weights",
                     dataset_fingerprint="data")),
-                patch("pipeline.evaluation.coco_ap", return_value=(0.0, 0.0)),
+                patch("pipeline.evaluation.coco_ap_metrics", return_value=dict(AP50=0.0, AP75=0.0, AP50_95=0.0)),
                 patch("pipeline.evaluation.version", return_value="test"),
                 patch.object(sys, "argv", ["pipeline", "compare"]),
                 contextlib.redirect_stdout(io.StringIO()),
@@ -118,7 +118,9 @@ class NotebookPathTests(unittest.TestCase):
                     self.assertEqual(path, root / "results" / key / "evaluation" / "predictions.json")
                 main()
                 with output.open(encoding="utf-8") as stream:
-                    self.assertEqual([r["detector"] for r in csv.DictReader(stream)], list(MODELS))
+                    rows = list(csv.DictReader(stream))
+                self.assertEqual([r["detector"] for r in rows], list(MODELS))
+                self.assertTrue(all(float(r["AP75"]) == 0.0 for r in rows))
                 for key in MODELS:
                     folder = detector_paths(key).evaluation
                     self.assertEqual({p.name for p in folder.iterdir()}, {

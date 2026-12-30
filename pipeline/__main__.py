@@ -59,6 +59,7 @@ def main():
         mismatched = [row["detector"] for row in rows if row["device"] != PROJECT["test_device"]]
         if mismatched:
             raise ValueError(f"Re-run final inference on {PROJECT['test_device']} for: " + ", ".join(mismatched))
+        rows.sort(key=lambda row: row["AP50_95"], reverse=True)
         COMPARISON_CSV.parent.mkdir(parents=True, exist_ok=True)
         write_csv(COMPARISON_CSV, rows, rows[0].keys())
         print(COMPARISON_CSV)

@@ -107,6 +107,13 @@ def match(predictions, truth):
 
 
 def coco_ap(truth, frames):
+    """Keep the two-value interface used during detector training and validation."""
+    scores = coco_ap_metrics(truth, frames)
+    return scores["AP50"], scores["AP50_95"]
+
+
+def coco_ap_metrics(truth, frames):
+    """Calculate all three AP measures from a single COCO evaluation."""
     from pycocotools.coco import COCO
     from pycocotools.cocoeval import COCOeval
 
@@ -124,7 +131,7 @@ def coco_ap(truth, frames):
     if not annotations:
         raise ValueError("AP is undefined on a split without ground truth")
     if not predictions:
-        return 0.0, 0.0
+        return dict(AP50=0.0, AP75=0.0, AP50_95=0.0)
     gt.dataset = dict(info={}, images=images, annotations=annotations,
                       categories=[dict(id=1, name=DATA["class_name"])])
     gt.createIndex()
@@ -134,7 +141,8 @@ def coco_ap(truth, frames):
     evaluator.evaluate()
     evaluator.accumulate()
     evaluator.summarize()
-    return float(evaluator.stats[1]), float(evaluator.stats[0])
+    ap, ap50, ap75 = map(float, evaluator.stats[:3])
+    return dict(AP50=ap50, AP75=ap75, AP50_95=ap)
 
 
 def write_csv(path, rows, columns):
@@ -154,7 +162,7 @@ def score(detector):
         raise ValueError("Predictions are stale. Check the dataset, weights and settings.")
     truth = {r["filename"]: ground_truth(r) for r in test_rows()}
     validate_predictions(frames, truth)
-    ap50, ap = coco_ap(truth, frames)
+    ap = coco_ap_metrics(truth, frames)
     detections, analytics = [], []
     for name, boxes in truth.items():
         selected = [p for p in frames[name] if p[4] >= EVAL["confidence"]]
@@ -168,7 +176,7 @@ def score(detector):
 
     tp, fp, fn = (sum(r[key] for r in analytics) for key in ("TP", "FP", "FN"))
     metrics = dict(detector=detector, device=device, framework=framework,
-                   frames=len(analytics), AP50=ap50, AP50_95=ap,
+                   frames=len(analytics), **ap,
                    TP=tp, FP=fp, FN=fn, precision=tp/max(tp+fp, 1), recall=tp/max(tp+fn, 1),
                    F1=2*tp/max(2*tp+fp+fn, 1), evaluator="pycocotools " + version("pycocotools"),
                    manifest_sha256=payload["manifest_sha256"], weights_sha256=payload["weights_sha256"],
@@ -177,6 +185,7 @@ def score(detector):
               "filename class_id confidence x1 y1 x2 y2 width height center_x center_y".split())
     write_csv(folder / "frame_analytics.csv", analytics, analytics[0].keys())
     write_csv(folder / "comparison_metrics.csv", [metrics], metrics.keys())
-    print(f"{detector} {len(analytics)} frames, AP50 {ap50:.4f}, AP50-95 {ap:.4f}, "
+    print(f"{detector} {len(analytics)} frames, AP50 {ap['AP50']:.4f}, "
+          f"AP75 {ap['AP75']:.4f}, AP50-95 {ap['AP50_95']:.4f}, "
           f"F1 {metrics['F1']:.4f}. Results in {folder.relative_to(ROOT)}")
     return metrics
