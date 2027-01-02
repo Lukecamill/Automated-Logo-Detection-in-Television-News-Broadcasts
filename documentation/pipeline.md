@@ -142,4 +142,6 @@ Use Python 3.12 with [Pandoc](https://pandoc.org/installing.html) and [Tectonic]
 python documentation/latex/build.py
 ```
 
+For automatic builds, run `python documentation/latex/build.py --watch` instead. It builds once and then watches the LaTeX sources, report contributions and detector configuration for saved changes. If a build fails or exceeds 20 pages, the last successful PDF stays available. Correct the source and save again to retry. Press Ctrl+C to stop watching.
+
 The build replaces the single report in `documentation/technical-report.pdf` after checking the 20-page limit. Intermediate files stay in `runs/latex/`. Use `--prepare-only` to regenerate the Markdown fragments for a separate TeX run. The AI journal has its own 10-page limit.

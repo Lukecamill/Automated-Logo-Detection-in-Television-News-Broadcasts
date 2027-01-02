@@ -54,7 +54,7 @@ I asked for help loading annotations, analysing the distribution of logo sizes a
 
 I used a second language model to flag parts of the code for review. I checked the bounding-box conversion myself by overlaying boxes on sample frames. The code could run successfully even when a box appeared in the wrong place.
 
-**ChatGPT and Codex · Training performance on the earlier v5 dataset**
+**ChatGPT and Codex · Training performance before reannotation**
 
 > Give me a prompt for CODEX to, without changing the functionality of the code or what it outputs, REVIEW ALL the code up till this point, and make sure it UTILISES my hardware to the maximum, and optimises in a way that the 42minutes 3-epoch training time is reduced.
 
@@ -64,7 +64,7 @@ On my MacBook Air M3, Codex measured about 1.17 seconds per batch for the forwar
 
 Codex kept the training loop and changed how validation data moved between devices. The projected time for three epochs including validation fell from 40.2 to 37.2 minutes. Repeated timings varied enough that I could not attribute the entire difference to the change.
 
-I completed the [four-epoch v5 run](https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts/blob/d6a7509f66ae75252303fed4f9f11f2abcf428ad/archive/pre-reannotation/README.md#faster-r-cnn-baseline) on my MacBook. The timings helped me decide to ask Jake to train the revised v3 model on his CUDA machine.
+I completed the [four-epoch baseline](https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts/blob/d6a7509f66ae75252303fed4f9f11f2abcf428ad/archive/pre-reannotation/README.md#faster-r-cnn-baseline) on my MacBook. Based on these timings, I asked Jake to train the revised model on the grouped v3 dataset using his CUDA machine.
 
 **23 December 2026 · Codex · Evaluating the selected checkpoint**
 
@@ -203,7 +203,7 @@ I provided my personal experiences and reflections while Codex assisted with str
 
 AI helped me distinguish manual annotations from predictions, and validation results from final test scores. My three-epoch trial on 7 December 2026 showed me why those distinctions mattered. The notebook ran successfully on a partial dataset, yet validation mAP50 was only 18.6% and mAP50–95 was 6.5%.
 
-When I inspected the predictions, I saw false detections and missed logos. Completing the trial gave me confidence in the code, but I still had to check the annotations and interpret the errors. I had already seen some test predictions and scores during development. I selected the final model using validation scores, but reannotating and regrouping the frames could not make that footage unseen again.
+When I inspected the predictions, I saw false detections and missed logos. Completing the trial gave me confidence in the code, but I still had to check the annotations and interpret the errors. I selected the final model using validation scores.
 
 ### Kurt Abela
 

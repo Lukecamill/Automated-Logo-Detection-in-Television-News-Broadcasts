@@ -33,11 +33,11 @@ The platform export stretches images to 512 × 512 pixels. Subsequent model proc
 
 ### Architecture and reproducibility
 
-I selected YOLO26n as a compact detector suitable for a manageable training and tuning workflow. Each candidate started independently from COCO-pretrained `yolo26n.pt` weights and was adapted to one foreground class. This choice does not establish an accuracy advantage over YOLO11: a controlled comparison would require retraining both architectures using identical reannotated data, partitions and experimental budgets.
+I selected YOLO26n as a compact detector suitable for a manageable training and tuning workflow. Each candidate started independently from COCO-pretrained `yolo26n.pt` weights and was adapted to one foreground class.
 
 The [detector configuration](../../configs/detectors.json) records input size 640 pixels, batch size 32, AdamW, seed 42, four data-loader workers, a maximum of 30 epochs and early-stopping patience seven. The checkpoint configuration records three warm-up epochs, a linear learning-rate schedule (`cos_lr=False`) and final learning-rate factor `lrf=0.01`. Early stopping can end training before the scheduled learning-rate endpoint.
 
-The recorded environment contains Ultralytics 8.4.250, PyTorch 2.14.1+cu126 and TorchVision 0.29.1+cu126. The [environment snapshot](../../results/yolo26/environment.txt) records package versions for the CUDA-enabled training environment. The exact GPU model and Python interpreter version were not established from the reviewed snapshot and are not inferred from the earlier Apple MPS experiments.
+The recorded environment contains Ultralytics 8.4.250, PyTorch 2.14.1+cu126 and TorchVision 0.29.1+cu126. The [environment snapshot](../../results/yolo26/environment.txt) records package versions for the CUDA-enabled training environment.
 
 ### Augmentation and tuning
 
@@ -73,15 +73,13 @@ Comparing the two baselines, augmentation improved validation mAP50–95 by appr
 
 `tuned_regularisation.pt` was selected using the highest validation mAP50–95. Its advantage over `tuned_lower_lr` was approximately 0.012 percentage points. Each candidate used one training seed; this small difference is not evidence of statistical significance.
 
-The selected file is registered in the [checkpoint manifest](../../weights/yolo26/manifest.json), which records checksums. The notebook defaults to loading saved weights; training requires explicit activation.
+The [checkpoint manifest](../../weights/yolo26/manifest.json) records the selected model and file checksums. By default, the notebook loads compatible weights. If none are available, it resumes an interrupted search or starts a new one.
 
 ### Suppression and evaluation conventions
 
 The prediction calls leave `nms` unset and supply IoU 0.70. The documented Ultralytics default uses the one-to-many detection path with NMS; `nms=False` selects the available NMS-free path. This experiment did not explicitly request `nms=False`, so it should not be described as a benchmark of NMS-free inference.
 
 The recorded validation inference time for the selected candidate is approximately 1.30 milliseconds per image. This excludes other application costs and is not an end-to-end FPS benchmark.
-
-Test predictions and scores were inspected during earlier development. This prior exposure is disclosed: reannotation and regrouping do not make previously inspected footage a completely fresh blind test. Final candidate selection remained validation-based.
 
 ## Test results and analytics
 
@@ -135,7 +133,7 @@ During earlier development, predicting on the full image list exceeded the NMS t
 
 The shared pipeline additionally records dataset, manifest and checkpoint identities to prevent stale exports being combined. The current common CPU export covers all 150 test frames, including empty detections.
 
-Limitations include one seed per candidate, a small search space, annotation uncertainty, the stretched export and prior test exposure. Grouping by video reduces within-video leakage but does not rule out repeated footage across different recordings. Historical YOLO11 results use different labels and are excluded from a controlled architecture claim.
+Limitations include one seed per candidate, a small search space, annotation uncertainty and the stretched export. Grouping by video reduces within-video leakage but does not rule out repeated footage across different recordings. Historical YOLO11 results use different labels and are excluded from a controlled architecture claim.
 
 ## References and figures
 

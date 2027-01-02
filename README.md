@@ -2,7 +2,7 @@
 
 **Automated Logo Detection in Television News Broadcasts · ARI3129 · Group 9**
 
-**[Read the final technical report (PDF)](documentation/technical-report.pdf)** · [Individual contributions](documentation/reports/) · [AI usage journal](documentation/ai-journal.md)
+**[Read the final technical report (PDF)](documentation/technical-report.pdf)** · [Individual contributions](documentation/reports/) · [AI usage journal (PDF)](documentation/ai-journal.pdf)
 
 This project locates physical logos on products, signs, clothing, vehicles and other objects in news footage. It uses a single class, `Logo`. Digitally added channel marks, headlines, tickers and watermarks are excluded.
 
@@ -48,7 +48,9 @@ All five validation winners were evaluated on the same 150 grouped test frames (
 | [Faster R-CNN](results/faster_rcnn/evaluation/comparison_metrics.csv) | 1 | Baseline | 27.81 | 14.18 | 14.54 | 30.70 |
 | [SSD300](results/ssd/evaluation/comparison_metrics.csv) | 5 | Colour jitter | 24.07 | 9.99 | 11.34 | 34.75 |
 
-To reproduce the table without training, install the [shared dependencies](requirements.txt) with `python -m pip install -r requirements.txt` and run `python -m pipeline compare` from the repository root. This re-scores the saved CPU predictions and ranks the detectors by AP50–95. The [comparison notebook](notebooks/3_results_comparison.ipynb) uses the same AP50, AP75 and AP50–95 calculation and also regenerates the [figures and breakdowns](results/comparison/). Native YOLO benchmarks and [supplementary GPU scores](documentation/pipeline.md#evaluation) use separate files.
+To reproduce the table without training, install the [shared dependencies](requirements.txt) with `python -m pip install -r requirements.txt` and run `python -m pipeline compare` from the repository root. This re-scores the saved CPU predictions and ranks the detectors by AP50–95. The [comparison notebook](notebooks/3_results_comparison.ipynb) uses the same AP50, AP75 and AP50–95 calculation and also regenerates the [figures and breakdowns](results/comparison/).
+
+For YOLO26n, use [`results/yolo26/evaluation/comparison_metrics.csv`](results/yolo26/evaluation/comparison_metrics.csv) for the shared CPU comparison. [`results/yolo26/comparison_metrics.csv`](results/yolo26/comparison_metrics.csv) contains the original notebook’s native Ultralytics benchmark and separate fixed-threshold counts. The [GPU scores](documentation/pipeline.md#evaluation) are supplementary.
 
 ### Notebook environments
 
@@ -87,7 +89,7 @@ Use a separate virtual environment for each detector where package versions diff
 | [results/](results/) | [EDA](results/eda/), one folder per detector for training summaries and evaluation exports, and [comparison](results/comparison/) |
 | `runs/` | Ignored local experiments, downloads, resumable checkpoints and prediction previews |
 | [documentation/reports/](documentation/reports/) and [documentation/latex/](documentation/latex/) | Individual contributions, LaTeX source and [build instructions](documentation/pipeline.md#technical-report) |
-| [documentation/](documentation/) | [Project specification](documentation/ARI3129-project-brief.pdf), [technical report (PDF)](documentation/technical-report.pdf), [AI journal](documentation/ai-journal.md) and [pipeline guide](documentation/pipeline.md) |
+| [documentation/](documentation/) | [Project specification](documentation/ARI3129-project-brief.pdf), [technical report (PDF)](documentation/technical-report.pdf), [AI journal (PDF)](documentation/ai-journal.pdf) and [pipeline guide](documentation/pipeline.md) |
 
 ## Data attribution
 

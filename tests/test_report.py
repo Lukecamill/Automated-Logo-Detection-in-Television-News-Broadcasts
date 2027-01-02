@@ -10,6 +10,31 @@ from pipeline import MODELS
 
 
 class ReportTests(unittest.TestCase):
+    def test_watch_ignores_outputs_and_tracks_nested_sources(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "configs").mkdir()
+            (root / "configs/detectors.json").touch()
+            (root / "sections").mkdir()
+            with (patch.object(build, "ROOT", root), patch.object(build, "HERE", root),
+                  patch.object(build, "REPORTS", root)):
+                before = build.snapshot()
+                (root / "technical-report.pdf").touch()
+                self.assertEqual(before, build.snapshot())
+                source = root / "sections/data.tex"
+                source.touch()
+                self.assertIn(source, build.snapshot())
+                source.unlink()
+                self.assertEqual(before, build.snapshot())
+
+    def test_watch_recovers_and_catches_edits_during_build(self):
+        with (patch.object(build, "snapshot", side_effect=[1, 1, 2, 2, KeyboardInterrupt]),
+              patch.object(build.time, "sleep"), patch("builtins.print"),
+              patch.object(build, "build", side_effect=[SystemExit("over limit"), None]) as run):
+            with self.assertRaises(KeyboardInterrupt):
+                build.watch()
+            self.assertEqual(run.call_count, 2)
+
     def test_contributions_and_inputs(self):
         self.assertEqual(set(build.SHARED), set(MODELS))
         for model in MODELS.values():

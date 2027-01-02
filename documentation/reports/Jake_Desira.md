@@ -54,6 +54,8 @@ SSD produced 425 detections and matched 155 of the 467 annotated logos. It raise
 
 Using the same short-side definition as in validation, SSD recovered [20 of 189 small logos and 135 of 278 larger ones](../../results/ssd/evaluation/recall_by_size.csv). That is 10.58% recall against 48.56%. The short-side measure captures narrow wordmarks that may fall into a larger area group in the exploratory analysis.
 
+Of the 169 small logos SSD missed, 97 had a candidate with IoU of at least 0.50 but confidence below 0.25. For the other 72, no exported box reached that overlap. Low confidence therefore contributed to missed detections alongside poor localisation.
+
 ![SSD predictions on grouped NGD test frames. From left to right, three correct matches, a false alarm over a broadcast graphic and a sports scene with twelve missed logos.](../../results/ssd/evaluation/test_examples.png)
 
 In `img_27932b7a1abf`, the three matched detections scored 0.742, 0.482 and 0.303. One [predicted box](../../results/ssd/evaluation/detections.csv) began at (176.45, 76.09) and measured 17.83 × 37.40 pixels in the 512-pixel export. The detector located both the wall emblem and the smaller marks on the lecterns.

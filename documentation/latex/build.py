@@ -5,6 +5,9 @@ import json
 import re
 import shutil
 import subprocess
+import sys
+import time
+from contextlib import contextmanager
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -78,12 +81,9 @@ def prepare():
         (BUILD / f"{part}.tex").write_text(fragment, encoding="utf-8", newline="\n")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--prepare-only", action="store_true", help="Generate the LaTeX fragments only")
-    args = parser.parse_args()
+def build(prepare_only=False):
     prepare()
-    if args.prepare_only:
+    if prepare_only:
         print(BUILD)
         return
     subprocess.run([program("tectonic"), "--untrusted", "--keep-logs",
@@ -97,6 +97,69 @@ def main():
         raise SystemExit("Over the page limit. Review runs/latex/main.pdf.")
     (BUILD / "main.pdf").replace(OUTPUT)
     print(OUTPUT.relative_to(ROOT))
+
+
+def snapshot():
+    """Track only source files so writing the PDF cannot retrigger a build."""
+    files = [ROOT / "configs/detectors.json", *REPORTS.glob("*.md")]
+    for pattern in ("*.tex", "*.bib", "*.sty", "*.cls"):
+        files.extend(HERE.rglob(pattern))
+    return {path: path.stat().st_mtime_ns for path in files}
+
+
+@contextmanager
+def watch_lock():
+    """Release the lock automatically on exit, including a terminated editor task."""
+    BUILD.mkdir(parents=True, exist_ok=True)
+    with (BUILD / "watch.lock").open("a+b") as lock:
+        try:
+            if sys.platform == "win32":
+                import msvcrt
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise SystemExit(f"Cannot start a second report watcher: {exc}") from exc
+        yield
+
+
+def watch():
+    previous = None
+    print("Watching LaTeX and report contributions. Press Ctrl+C to stop.", flush=True)
+    while True:
+        try:
+            current = snapshot()
+            if current != previous and previous is not None:
+                time.sleep(0.7)
+                if current != snapshot():
+                    continue
+            if current != previous:
+                # Remember the inputs before compiling to catch edits during a build.
+                previous = current
+                print(time.strftime("%H:%M:%S"), "Building report...", flush=True)
+                build()
+                print("Report updated.", flush=True)
+        except (OSError, ValueError, subprocess.CalledProcessError, SystemExit) as exc:
+            print(f"Build failed: {exc}. Keeping the previous PDF.", file=sys.stderr, flush=True)
+        time.sleep(1)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--prepare-only", action="store_true", help="Generate the LaTeX fragments only")
+    mode.add_argument("--watch", action="store_true", help="Rebuild on saved report changes")
+    args = parser.parse_args()
+    if args.watch:
+        try:
+            with watch_lock():
+                watch()
+        except KeyboardInterrupt:
+            pass
+    else:
+        build(args.prepare_only)
 
 
 if __name__ == "__main__":

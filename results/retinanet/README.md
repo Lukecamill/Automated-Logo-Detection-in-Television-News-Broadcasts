@@ -4,10 +4,10 @@ The [notebook](../../notebooks/2_RetinaNet_NathanVella.ipynb) opens in `review` 
 
 ## Set up the training computer
 
-Open a terminal in the folder where you want the new copy. If you already have this branch, start in the repository root and skip the clone.
+Open a terminal in the folder where you want the new copy. If you already have the project on the default branch, start in the repository root and skip the clone.
 
 ```sh
-git clone --branch person3/retinanet https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts.git logospotter-retina
+git clone https://github.com/Lukecamill/Automated-Logo-Detection-in-Television-News-Broadcasts.git logospotter-retina
 cd logospotter-retina
 ```
 
